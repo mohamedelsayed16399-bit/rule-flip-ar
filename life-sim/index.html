@@ -746,13 +746,24 @@ function drawPoster(){
  const cv=document.getElementById("poster");if(!cv)return;const c=cv.getContext("2d"),W=720,H=260;
  c.fillStyle="#1b1530";c.fillRect(0,0,W,H);
  const a=G.age||1;const X=y=>30+(W-60)*y/a;
- // life line coloured by happiness proxy
  const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,"#4cd68a");g.addColorStop(.5,"#ffc857");g.addColorStop(1,"#ff9d3d");
  c.strokeStyle=g;c.lineWidth=6;c.beginPath();c.moveTo(30,150);c.lineTo(W-30,150);c.stroke();
  c.fillStyle="#a99fcb";c.font="13px Tahoma";c.textAlign="center";
- for(let y=0;y<=a;y+=10){c.fillRect(X(y)-1,146,2,10);c.fillText(N(y),X(y),175);}
- let k=0;G.log.forEach(l=>l.items.forEach(i=>{if(i.c==="big"&&l.age>0){const up=k%2===0;const x=X(l.age);c.fillStyle="#ffc857";c.beginPath();c.arc(x,150,6,0,7);c.fill();c.strokeStyle="#ffc85766";c.lineWidth=1;c.beginPath();c.moveTo(x,150);c.lineTo(x,up?95:205);c.stroke();c.fillStyle="#f4efff";c.font="11px Tahoma";const t=i.t.replace(/[^\u0600-\u06FF0-9 ]/g,"").trim().slice(0,22);c.fillText(t,Math.max(60,Math.min(W-60,x)),up?90:218);k++;}}));
- c.fillStyle="#ffc857";c.font="bold 18px Tahoma";c.fillText(G.name+" — "+N(G.age)+" سنة",W/2,28);
+ const step=a>60?20:10;
+ for(let y=0;y<=a;y+=step){c.fillRect(X(y)-1,146,2,10);c.fillText(N(y),X(y),172);}
+ const evs=[];G.log.forEach(l=>l.items.forEach(i=>{if(i.c==="big"&&l.age>0)evs.push({age:l.age,t:i.t.replace(/[^\u0600-\u06FF0-9 ]/g," ").replace(/\s+/g," ").trim().slice(0,18)});}));
+ let sel=evs;const MAXL=6;
+ if(evs.length>MAXL){sel=[];for(let k=0;k<MAXL;k++)sel.push(evs[Math.round(k*(evs.length-1)/(MAXL-1))]);}
+ const rows=[{y:62,last:-999},{y:88,last:-999},{y:212,last:-999},{y:238,last:-999}];
+ c.font="11px Tahoma";c.textAlign="center";
+ sel.forEach(e=>{const x=X(e.age);const w=c.measureText(e.t).width;
+  const row=rows.find(r=>Math.abs(x-r.last)>=w/2+14&&x>=30&&x<=W-30);
+  c.fillStyle="#ffc857";c.beginPath();c.arc(x,150,6,0,7);c.fill();
+  if(!row)return;row.last=x;
+  c.strokeStyle="#ffc85766";c.lineWidth=1;c.beginPath();c.moveTo(x,150);c.lineTo(x,row.y>150?row.y-8:row.y+4);c.stroke();
+  c.fillStyle="#f4efff";c.fillText(e.t,Math.max(60,Math.min(W-60,x)),row.y);
+ });
+ c.fillStyle="#ffc857";c.font="bold 18px Tahoma";c.textAlign="center";c.fillText(G.name+" — "+N(G.age)+" سنة",W/2,26);
 }
 function drawChart(){
  const cv=document.getElementById("chart");if(!cv||!G.hist||G.hist.length<2)return;const c=cv.getContext("2d"),W=720,H=240,P=34;
@@ -879,7 +890,7 @@ function render(){
  document.body.style.background=G.age<13?"#1b2a4a":G.age<30?"#1b1530":G.age<60?"#1a2a2a":"#2a2218";
  $("#nm").textContent=G.name+" "+G.surname;
  $("#sub").textContent=`${N(G.age)} سنة · ${s[1]} · ${G.city}${G.gen>1?" · الجيل "+N(G.gen):""}${G.job?" · "+jobName():G.school?(G.school.t==="u"?" · طالب جامعي":" · تلميذ"):""}`;
- $("#money").innerHTML=`${fmt(G.money)}<div class="pill">${G.loan>0?"🏦 قرض "+fmt(G.loan):G.debt>0?"دين "+fmt(G.debt):""}</div>`;
+ $("#money").innerHTML=`<span style="${G.money<0?"color:#ff5d6c":""}">${fmt(G.money)}</span><div class="pill">${G.loan>0?"🏦 قرض "+fmt(G.loan):G.debt>0?"دين "+fmt(G.debt):""}</div>`;
  $("#stats").innerHTML=bar("❤️ صحة",G.health,"#ff5d6c")+bar("😊 سعادة",G.happy,"#ffc857")+bar("🧠 ذكاء",G.smarts,"#4ea8ff")+bar("✨ جمال",G.looks,"#c07cff")+bar("🤝 علاقات",G.social,"#4cd68a")+bar("😰 توتر",G.stress,"#ff9d3d");
 drawScene();
  $("#bar").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
@@ -1029,7 +1040,7 @@ function miniPenalty(title,sub,cb){
 function challengeList(){
  const m=chMeta();
  let h=`<h2>🎯 التحديات</h2><div class="tx">كل تحدي بيبدأ حياة بشروط مختلفة وهدف واضح لازم تحققه قبل ما الحياة تخلص.</div>`;
- CHAL.forEach(c=>{const b=m[c.id];h+=`<div class="card"><div class="row"><div class="ic">${c.ic}</div><div class="t"><b>${c.n}</b><small>${c.d}</small><small style="color:var(--ac)">🎯 ${c.g}</small></div></div><div class="pill">${b?`${b.won?"✅ خلّصته":"⏳ محاولات: "+N(b.plays||0)} · أفضل نتيجة ${N(b.best||0)}`:"لسه مبدأنوش"}</div><button class="ch" data-a="${c.id}">ابدأ التحدي</button></div>`;});
+ CHAL.forEach(c=>{const b=m[c.id];h+=`<div class="card" style="padding:10px;margin:7px 0"><div style="display:flex;gap:9px;align-items:flex-start"><div style="font-size:26px">${c.ic}</div><div style="flex:1"><b>${c.n}</b><div class="pill">${c.d}</div><div class="pill" style="color:var(--ac)">🎯 ${c.g}</div><div class="pill">${b?`${b.won?"✅ خلّصته":"⏳ محاولات: "+N(b.plays||0)} · أفضل نتيجة ${N(b.best||0)}`:"لسه مبدأنوش"}</div></div></div><button class="ch" data-a="${c.id}" style="padding:9px;margin:6px 0 0;font-size:15px">ابدأ التحدي</button></div>`;});
  modal(h,a=>{const c=CHAL.find(x=>x.id===a);if(!c)return;closeM();newLife(mname(),R()<.5,null,c.id);});
 }
 function startHeir(){const h=META_.heir;if(!h)return;closeM();const m=R()<.5;META_.heir=null;saveMeta();newLife(m?mname():fname(),m,h);}
