@@ -67,12 +67,36 @@ const SAVE="life-sim-ar-v1", META="life-sim-ar-meta";
 let META_=JSON.parse(localStorage.getItem(META)||'{"lives":0,"best":0,"ach":{},"legacy":0}');
 const saveMeta=()=>localStorage.setItem(META,JSON.stringify(META_));
 
+/* ---------- التحديات ---------- */
+const CHAL=[
+ {id:"zero",ic:"🌱",n:"من الصفر",d:"أسرة فقيرة، مفيش ميراث ولا مساعدة",g:"وصّل صافي ثروتك لـ ٥٠٠ ألف",
+  setup(g){g.famMoney=0;g.wealthLvl=-1;g.famName="أسرة فقيرة";g.money=0;g.startBonus=0;META_.legacy=0;},
+  win(g){return g.money+invTotal()>=500000;}},
+ {id:"doc",ic:"🩺",n:"حلم الطب",d:"ابدأ بذكاء أعلى وإصرار أكبر",g:"اشتغل دكتور",
+  setup(g){g.smarts=cl(g.smarts+18);g.famMoney=Math.max(g.famMoney,20000);},
+  win(g){return !!(g.job&&g.job.id==="doc");}},
+ {id:"biz",ic:"🏢",n:"رجل أعمال",d:"هدفك شركة كبيرة مش وظيفة",g:"وصّل مشروعك للمستوى ٣ (شركة)",
+  setup(g){g.smarts=cl(g.smarts+8);g.famMoney=Math.max(g.famMoney,80000);g.wealthLvl=Math.max(g.wealthLvl,1);},
+  win(g){return (g.flags.bizLvl||0)>=3;}},
+ {id:"family",ic:"👨‍👩‍👧‍👦",n:"عيلة سعيدة",d:"الجواز والأولاد قبل الفلوس",g:"اتجوز، خلّف ٣، وسعادة ٨٠٪+ بعد الستين",
+  setup(g){g.social=cl(g.social+18);g.happy=cl(g.happy+8);},
+  win(g){return !!rel("spouse")&&g.kids>=3&&g.age>=60&&g.happy>=80;}},
+ {id:"fame",ic:"⭐",n:"المشهور",d:"الشهرة هي اللعبة",g:"وصّل الشهرة ٨٠٪",
+  setup(g){g.looks=cl(g.looks+18);g.social=cl(g.social+12);},
+  win(g){return g.fame>=80;}},
+ {id:"peace",ic:"🕊️",n:"حياة هادية",d:"بلا ديون ولا وجع راس",g:"عِش ٨٥ سنة بصحة ٦٠٪+ ومن غير أي قرض",
+  setup(g){g.stress=cl(g.stress-12);g.happy=cl(g.happy+6);},
+  win(g){return g.age>=85&&g.health>=60&&!(g.loan>0);}}
+];
+function chMeta(){META_.ch=META_.ch||{};return META_.ch;}
+function chDone(){const m=chMeta();return CHAL.filter(c=>m[c.id]&&m[c.id].won).length;}
+
 /* ---------- الإنجازات ---------- */
 const ACH={
  grad:["🎓","خريج","خلّص الجامعة"],rich:["💰","مليونير","وصّل فلوسك لمليون"],old:["👴","عمر طويل","عِش لحد ٩٠"],cent:["💯","المعمّر","عِش لحد ١٠٠"],
  hajj:["🕋","حجّ بيت الله","أدّي الحج"],wed:["💍","اتجوزت","اتجوز"],kids:["👶","بيت عامر","خلّف ٣ أولاد أو أكتر"],doc:["🩺","دكتور","اشتغل دكتور"],
- boss:["🏢","صاحب شركة","افتح شركتك"],driver0:["🚗","سواق ماهر","انجح في امتحان القيادة بدون أي خبطة"],pen5:["🥅","هداف الحارة","سجّل ٥ من ٥ في ضربات الجزاء"],pitch:["🦈","سمكة قرش","اقنع المستثمرين في عرض الفكرة بنتيجة ٥ أو أكتر"],memory:["🎴","ذاكرة حديد","كسب لعبة الأزواج في فرح بأقل من ٩ محاولات"],quiz5:["🧠","ذهن حاضر","جاوب ٥ من ٥ في امتحان الثانوية"],gen2:["🧬","الجيل التاني","كمّل بحياة ابنك أو بنتك"],gen3:["👑","سلالة","وصّل للجيل التالت"],cat:["🐱","صاحب القطة","اتبنى قطة وكبّرها"],marathon:["🏃","عدّاء ماراثون","خلّص ماراثون"],hajj:["🕋","حاج","أدّي فريضة الحج"],khair:["🤲","من أهل الخير","كمّل قصة لجنة الخير في رمضان"],hobwin:["🏅","بطل الهواية","اكسب مسابقة في هوايتك"],hobbiz:["🚀","هواية بتكسب","حوّل هوايتك لمشروع ناجح"],trav:["🧳","رحّالة","كمّل رحلة السفر الكبيرة"],fame:["⭐","مشهور","وصّل الشهرة ٨٠"],prison:["⛓️","ورا الشمس","اتسجن"],mil:["🪖","خدمت الوطن","خلّص الجيش"],
- trav:["✈️","رحّالة","سافر ٥ مرات"],pass:["🕊️","حياة بسيطة","مت وإنت راضي (سعادة ٧٠+)"],book:["📚","كاتب","اطبع كتاب"],lotto:["🎰","حظّ","اكسب جائزة كبيرة"],
+ boss:["🏢","صاحب شركة","افتح شركتك"],driver0:["🚗","سواق ماهر","انجح في امتحان القيادة بدون أي خبطة"],pen5:["🥅","هداف الحارة","سجّل ٥ من ٥ في ضربات الجزاء"],pitch:["🦈","سمكة قرش","اقنع المستثمرين في عرض الفكرة بنتيجة ٥ أو أكتر"],memory:["🎴","ذاكرة حديد","كسب لعبة الأزواج في فرح بأقل من ٩ محاولات"],quiz5:["🧠","ذهن حاضر","جاوب ٥ من ٥ في امتحان الثانوية"],gen2:["🧬","الجيل التاني","كمّل بحياة ابنك أو بنتك"],gen3:["👑","سلالة","وصّل للجيل التالت"],cat:["🐱","صاحب القطة","اتبنى قطة وكبّرها"],marathon:["🏃","عدّاء ماراثون","خلّص ماراثون"],khair:["🤲","من أهل الخير","كمّل قصة لجنة الخير في رمضان"],hobwin:["🏅","بطل الهواية","اكسب مسابقة في هوايتك"],hobbiz:["🚀","هواية بتكسب","حوّل هوايتك لمشروع ناجح"],trav:["🧳","رحّالة","كمّل رحلة السفر الكبيرة"],fame:["⭐","مشهور","وصّل الشهرة ٨٠"],prison:["⛓️","ورا الشمس","اتسجن"],mil:["🪖","خدمت الوطن","خلّص الجيش"],
+pass:["🕊️","حياة بسيطة","مت وإنت راضي (سعادة ٧٠+)"],book:["📚","كاتب","اطبع كتاب"],lotto:["🎰","حظّ","اكسب جائزة كبيرة"],
  fam:["👨‍👩‍👧‍👦","جد وجدة","بقى عندك أحفاد"],poor:["🌱","من الصفر","ابدأ في أسرة فقيرة وعدّي ٥٠٠ ألف"],villa:["🏡","فيلا الساحل","اشتري فيلا"],all:["🧩","متكامل","صحة وذكاء وجمال وعلاقات ٧٠+ بعد الأربعين"],faith:["🌙","القلب المطمئن","إيمان ٩٠٪ بعد الأربعين"],abroad:["🛫","مغترب","اشتغل بره مصر"],gm:["🏆","المتفوق","جيب مجموع ٩٥٪+ في الثانوية"]
 ,
  dog:["🐶","صاحب الوفا","اتبنى كلب وودّعه"],lead:["🧭","قائد فريق","اتقبل قيادة فريق وقت الأزمة"],jump:["🚀","قفزة وظيفية","غيّر شغلك لشركة أكبر"],rich2:["🏘️","كبير العمارة","حل مشكلة الجيران"],ram:["🌙","مائدة الرحمن","اعمل مائدة رحمن في رمضان"],
@@ -92,14 +116,14 @@ function toast(t){beep(880,.12);const e=$("#toast");e.textContent=t;e.style.disp
 /* ---------- الحياة ---------- */
 const STAGES=[[0,"رضيع","👶"],[3,"طفل","🧒"],[6,"تلميذ","🎒"],[13,"مراهق","🧑"],[18,"شاب","🧑‍🎓"],[30,"بالغ","🧔"],[50,"كبير","👨‍🦳"],[65,"مسن","👴"]];
 const stage=a=>{let s=STAGES[0];for(const x of STAGES)if(a>=x[0])s=x;return s;};
-function newLife(name,male,heir){
+function newLife(name,male,heir,ch){
  const bonus=META_.legacy;
  const fam=pick([{n:"أسرة بسيطة",m:3000,w:0},{n:"أسرة متوسطة",m:15000,w:1},{n:"أسرة ميسورة",m:60000,w:2},{n:"أسرة فقيرة",m:0,w:-1}]);
  G={name,male,age:0,city:pick(CITIES),smarts:ri(25,75),looks:ri(25,75),health:ri(65,95),happy:ri(55,80),social:ri(30,60),stress:10,
   money:0,famMoney:fam.m,famName:fam.n,wealthLvl:fam.w,fame:0,faith:ri(30,70),
   edu:"none",school:null,grade:0,job:null,jobYears:0,salary:0,perf:50,
   rels:[],assets:[],tags:[],log:[],yearLog:[],flags:{},travel:0,kids:0,dead:false,causeOfDeath:"",
-  gpa:0,tracks:[],skills:{},crimeRec:0,mil:male?"pending":"none",startBonus:bonus,debt:0,deaths:[],diff:DIFF};
+  gpa:0,tracks:[],skills:{},crimeRec:0,mil:male?"pending":"none",startBonus:bonus,debt:0,loan:0,credit:60,ch:null,deaths:[],diff:DIFF};
  const f=mname()+" "+pick(SUR);
  G.surname=pick(SUR);
  G.traits=[];while(G.traits.length<2){const t=pick(Object.keys(TRAITS));if(!G.traits.includes(t)&&!(t==='soc'&&G.traits.includes('shy'))&&!(t==='shy'&&G.traits.includes('soc')))G.traits.push(t);}
@@ -108,6 +132,7 @@ function newLife(name,male,heir){
  G.rels.push({id:"mom",t:"أم",n:fname()+" "+G.surname,ic:"👩",bond:ri(60,95),age:ri(22,38),alive:true});
  const sib=ri(0,3);for(let i=0;i<sib;i++){const m=R()<.5;G.rels.push({id:"sib"+i,t:m?"أخ":"أخت",n:(m?mname():fname())+" "+G.surname,ic:m?"👦":"👧",bond:ri(30,85),age:ri(0,10),alive:true,sib:true});}
  if(heir){try{G.gen=(heir.gen||1)+1;G.lineage=(heir.lineage||[]).slice();G.surname=heir.surname;const nw=heir.nw||0;const t=nw>=2000000?["أسرة ثرية",250000,3]:nw>=400000?["أسرة ميسورة",80000,2]:nw>=80000?["أسرة متوسطة",20000,1]:nw>=0?["أسرة بسيطة",3000,0]:["أسرة بسيطة",0,0];G.famName=t[0];G.famMoney=t[1];G.wealthLvl=t[2];const pr=heir.male?G.rels.find(r=>r.id==="dad"):G.rels.find(r=>r.id==="mom"),oth=heir.male?G.rels.find(r=>r.id==="mom"):G.rels.find(r=>r.id==="dad");pr.n=heir.name+" "+heir.surname;pr.age=ri(26,40);pr.heirParent=1;if(heir.spouse)oth.n=heir.spouse;oth.age=ri(24,38);if(heir.traits&&heir.traits.length){const it=heir.traits[ri(0,heir.traits.length-1)];if(!G.traits.includes(it))G.traits[0]=it;}G.heirOf=heir.name;addLog("🧬 أنت الجيل "+N(G.gen)+" من العيلة. "+(heir.male?"أبوك":"أمك")+" "+heir.name+" ورّثك اسم العيلة"+(heir.traits&&heir.traits.length?" وجزء من طباعه":"")+".","big");ach("gen2");if(G.gen>=3)ach("gen3");}catch(e){}}
+ if(ch){const c=CHAL.find(x=>x.id===ch);if(c){G.ch=c.id;try{c.setup(G);}catch(e){}addLog("🎯 تحدي «"+c.n+"»: "+c.g,"big");}}
  if(bonus>0){G.money+=bonus;addLog("🕊️ ورثت من حياتك السابقة "+fmt(bonus)+" أمانة.","good");META_.legacy=0;saveMeta();}
  addLog('سماتك: '+G.traits.map(t=>TRAITS[t][0]+' '+TRAITS[t][1]).join('، '),'big');
  addLog(`وُلدت في ${G.city}، في ${G.famName}. ${G.male?"ولد":"بنت"} جديد اسمه ${name} 🍼`,"big");
@@ -122,6 +147,34 @@ checkAch();if(!G||!G.yearLog.length)return;G.log.push({age:G.age,items:G.yearLog
 function stat(k,d){const o=G[k];G[k]=cl(G[k]+d);return G[k]-o;}
 function income(){return G.job?G.salary:0;}
 function money(d,why){d=Math.round(d);G.money+=d;if(why)addLog((d>=0?"💵 ":"💸 ")+why+" ("+fmt(d)+")",d>=0?"good":"bad");}
+function loanCap(){return Math.round(Math.max(100000,income()*2)*(Math.max(20,G.credit||60)/100));}
+function bankYear(){
+ if(!G)return;
+ G.loan=Math.round(G.loan||0);
+ if(G.loan>0&&G.loan<3000000){const int=Math.round(G.loan*.12);G.loan+=int;if(int>0)addLog("🏦 فايدة القرض "+fmt(int)+" اتضافت.","bad");}
+ if(G.money<0){
+  const need=Math.round(-G.money);G.money=0;
+  const room=Math.max(0,loanCap()-G.loan);
+  const covered=Math.min(need,room);
+  G.loan+=covered;
+  const short=need-covered;
+  if(covered>0)addLog("🏦 البنك غطّى "+fmt(covered)+" من العجز بقرض.","bad");
+  if(short>0){G.flags.hardship=(G.flags.hardship||0)+1;stat("health",-4);stat("happy",-6);stat("stress",9);addLog("😞 عجزت "+fmt(short)+" ومفيش حد سلفك. سنة عيشة صعبة.","bad");}
+ }
+ if(G.loan>0){
+  const inc=income();
+  let pay=Math.min(G.money,Math.round(Math.max(inc*.25,G.loan*.2)));
+  if(pay>0){G.money-=pay;G.loan-=pay;G.credit=cl((G.credit||60)+1);addLog("🏦 سددت "+fmt(pay)+" من القرض، فاضل "+fmt(G.loan)+".","good");}
+  else{G.credit=cl((G.credit||60)-5);stat("stress",5);addLog("🏦 مش قادر تسدد القرض ("+fmt(G.loan)+" فاضل).","bad");}
+ }
+ if(G.loan>loanCap()*2.2&&G.loan>200000){
+  const sold=(G.assets||[]).reduce((a,x)=>a+x.v,0);
+  addLog("💥 أفلست! البنك خد ممتلكاتك ("+fmt(sold)+") وشطب جزء كبير من الدين.","bad");
+  G.assets=[];G.loan=Math.round(Math.max(0,(G.loan-sold)*.35));G.money=0;G.credit=cl((G.credit||60)-25);stat("stress",14);stat("happy",-10);G.flags.bankrupt=(G.flags.bankrupt||0)+1;
+ }
+ G.debt=G.loan;
+}
+
 function fbond(d){const f=rel('fiance')||rel('spouse');if(f)f.bond=cl(f.bond+d);}
 function rel(id){return G.rels.find(r=>r.id===id);}
 function alive(){return G.rels.filter(r=>r.alive);}
@@ -507,7 +560,7 @@ function ageUp(){
  if(G.age>=20&&!G.job&&G.mil!=="serving"&&!G.school&&G.money<10000&&G.famMoney>0){const g=Math.min(G.famMoney,10000);money(g,"مساعدة من العيلة");G.famMoney-=g;}
  // مصاريف المعيشة
  if(G.age>=20){const dfm=(DF[G.diff||'mid']||DF.mid);const liv=dfm.liv*((G.job||G.famMoney>0?14000:6000)+G.kids*9000+(G.rels.some(r=>r.id==="spouse")?10000:0)+(G.assets.some(a=>a.id==="house")?0:G.age>=26?15000:0)+G.assets.length*400);money(-liv);}
- G.debt=Math.max(0,-G.money);if(G.money<0){stat("stress",8);addLog("⚠️ دخلت في دين "+fmt(-G.money)+"!","bad");}
+ bankYear();
  // مشروع
  if(has("owner")){G.flags.bizY=(G.flags.bizY||0)+1;const ch=R();if(ch<.65){const g=Math.round(ri(40,120)*1000*G.flags.bizLvl);money(g,"أرباح المشروع");}else if(ch<.85){money(-ri(10,40)*1000,"خسارة في المشروع");}else{addLog("المشروع انهار.","bad");G.tags=G.tags.filter(t=>t!=="owner");}if(G.flags.bizY>=4&&G.flags.bizLvl<3){G.flags.bizLvl++;addLog("🏢 مشروعك كبر وبقى شركة!","big");if(G.flags.bizLvl>=3)ach("boss");}}
  if(G.money+invTotal()>=1000000)ach("rich");
@@ -718,15 +771,17 @@ function endLife(){
  const lg=legacy();META_.legacy=lg;try{const en0=endingInfo();const ln=(G.lineage||[]).concat([{n:G.name,a:G.age,e:en0.t,i:en0.ic,g:G.gen||1}]);META_.lineage=ln.slice(-8);if(G.kids>=1&&G.rels.some(r=>r.kid&&r.alive)){const sp=G.rels.find(r=>r.id==="spouse");META_.heir={name:G.name,male:G.male,surname:G.surname,gen:G.gen||1,nw:G.money+(typeof invTotal==='function'?invTotal():0),traits:G.traits,spouse:sp?sp.n:"",lineage:META_.lineage};}else META_.heir=null;}catch(e){}saveMeta();
  localStorage.removeItem(SAVE);
  const sc=score();
+ let chCard="";
+ if(G.ch){const c=CHAL.find(x=>x.id===G.ch);if(c){let won=false;try{won=!!c.win(G);}catch(e){}const m=chMeta();const b=m[c.id]||{best:0,plays:0,won:0};b.plays=(b.plays||0)+1;b.best=Math.max(b.best||0,sc);if(won)b.won=1;m[c.id]=b;saveMeta();const med=won?(sc>=1100?"🥇":sc>=800?"🥈":"🥉"):"😞";chCard=`<div class="card" style="text-align:center;border:2px solid ${won?"#4cd68a":"#ff5d6c"}"><b>${c.ic} تحدي «${c.n}»</b><div style="font-size:40px">${med}</div><div>${won?"✅ خلّصت الهدف: "+c.g:"❌ مانجحتش الهدف: "+c.g}</div><div class="pill">محاولاتك: ${N(b.plays)} · أفضل نتيجة ${N(b.best)}</div></div>`;}}
  const miles=G.log.flatMap(y=>y.items.filter(i=>i.c==='big').map(i=>`<div class="row"><div class="t">${N(y.age)} سنة<small>${i.t}</small></div></div>`)).slice(0,14).join('');
  const rels=G.rels.filter(r=>r.alive).map(r=>`${r.ic} ${r.n}`).join("، ")||"مفيش";
  const _html=`<h2>🕊️ انتهت الحياة</h2><div class="tx"><b>${G.name}</b> توفى عن عمر <b>${N(G.age)}</b> سنة بسبب ${G.causeOfDeath}.<br>
  كان ${jobName()} — ${EDUN[eduRank()]} — ${G.city}.<br>
  السعادة: ${G.happy}٪ — الفلوس: ${fmt(G.money)} — الأولاد: ${N(G.kids)}<br>
  بيعيش بعده: ${rels}</div>
- <div class="card" style="text-align:center"><div style="font-size:44px">${endingInfo().ic}</div><b>النهاية: ${endingInfo().t}</b><div class="pill">${endingInfo().d}</div></div>${posterHTML()}<canvas id="chart" width="720" height="240" style="width:100%;border-radius:12px;background:#1b1530;margin-top:8px"></canvas><div class="card" style="line-height:1.8">📖 ${storyText()}</div>${dailyResult()}<div class="card">⭐ نتيجة الحياة: <b>${N(sc)}</b> (أفضل نتيجة: ${N(META_.best)})<br>🕊️ ${lg?`هتورّث ${fmt(lg)} للحياة الجاية.`:"مفيش ميراث."}</div>
+ ${chCard}<div class="card" style="text-align:center"><div style="font-size:44px">${endingInfo().ic}</div><b>النهاية: ${endingInfo().t}</b><div class="pill">${endingInfo().d}</div></div>${posterHTML()}<canvas id="chart" width="720" height="240" style="width:100%;border-radius:12px;background:#1b1530;margin-top:8px"></canvas><div class="card" style="line-height:1.8">📖 ${storyText()}</div>${dailyResult()}<div class="card">⭐ نتيجة الحياة: <b>${N(sc)}</b> (أفضل نتيجة: ${N(META_.best)})<br>🕊️ ${lg?`هتورّث ${fmt(lg)} للحياة الجاية.`:"مفيش ميراث."}</div>
  ${reportCard()}<div class="card"><b>أهم محطات حياتك</b>${miles}</div><button class="ch" data-a="share">📤 شارك بطاقة حياتي</button><button class="ch" data-a="tl">🗺️ شارك خط حياتي (محطات الحياة)</button>${(G.gen||1)>1?`<button class="ch" data-a="dyn">🧬 شارك بطاقة السلالة</button>`:""}<button class="ch" data-a="copy">📋 انسخ ملخص حياتي كنص</button>${META_.heir?`<button class="ch" data-a="heir" style="background:linear-gradient(90deg,#4cd68a,#2e9e57);color:#06210f">🧬 كمّل بحياة ابنك/بنتك (الجيل ${N((META_.heir.gen||1)+1)})</button>`:""}<button class="ch" data-a="new">حياة جديدة ✨</button><button class="ch" data-a="log">اقرأ قصة حياتي</button>`;
- modal(_html,a=>{if(a==="copy"){const en=endingInfo();const tx=`🕊️ عِش حياتك\n${G.name} عاش ${N(G.age)} سنة في ${G.city}\nالنهاية: ${en.t}\nالفلوس: ${fmt(G.money)} | الأولاد: ${N(G.kids)} | السعادة: ${N(G.happy)}٪\n⭐ نتيجتي: ${N(score())}\nجرّب إنت: https://mohamedelsayed16399-bit.github.io/rule-flip-ar/life-sim/`;try{navigator.clipboard.writeText(tx).then(()=>toast("اتنسخ الملخص ✅"),()=>toast("مقدرتش أنسخ"));}catch(e){toast("مقدرتش أنسخ");}return;}if(a==="share"){shareCard();return;}if(a==="tl"){timelineCard();return;}if(a==="dyn"){dynastyCard();return;}if(a==="heir"){startHeir();return;}if(a==="new"){closeM();startScreen();}else{closeM();render();$("#age").style.display="none";}});
+ modal(_html,a=>{if(a==="copy"){const en=endingInfo();const tx=`🕊️ عِش حياتك\n${G.name} عاش ${N(G.age)} سنة في ${G.city}\nالنهاية: ${en.t}\nالفلوس: ${fmt(G.money)} | الأولاد: ${N(G.kids)} | السعادة: ${N(G.happy)}٪\n⭐ نتيجتي: ${N(score())}${G.ch?"\n🎯 تحدي: "+((CHAL.find(x=>x.id===G.ch)||{}).n||""):""}\nجرّب إنت: https://mohamedelsayed16399-bit.github.io/rule-flip-ar/life-sim/`;try{navigator.clipboard.writeText(tx).then(()=>toast("اتنسخ الملخص ✅"),()=>toast("مقدرتش أنسخ"));}catch(e){toast("مقدرتش أنسخ");}return;}if(a==="share"){shareCard();return;}if(a==="tl"){timelineCard();return;}if(a==="dyn"){dynastyCard();return;}if(a==="heir"){startHeir();return;}if(a==="new"){closeM();startScreen();}else{closeM();render();$("#age").style.display="none";}});
  try{drawPoster();drawChart();}catch(e){}
 }
 
@@ -824,13 +879,14 @@ function render(){
  document.body.style.background=G.age<13?"#1b2a4a":G.age<30?"#1b1530":G.age<60?"#1a2a2a":"#2a2218";
  $("#nm").textContent=G.name+" "+G.surname;
  $("#sub").textContent=`${N(G.age)} سنة · ${s[1]} · ${G.city}${G.gen>1?" · الجيل "+N(G.gen):""}${G.job?" · "+jobName():G.school?(G.school.t==="u"?" · طالب جامعي":" · تلميذ"):""}`;
- $("#money").innerHTML=`${fmt(G.money)}<div class="pill">${G.debt>0?"دين "+fmt(G.debt):""}</div>`;
+ $("#money").innerHTML=`${fmt(G.money)}<div class="pill">${G.loan>0?"🏦 قرض "+fmt(G.loan):G.debt>0?"دين "+fmt(G.debt):""}</div>`;
  $("#stats").innerHTML=bar("❤️ صحة",G.health,"#ff5d6c")+bar("😊 سعادة",G.happy,"#ffc857")+bar("🧠 ذكاء",G.smarts,"#4ea8ff")+bar("✨ جمال",G.looks,"#c07cff")+bar("🤝 علاقات",G.social,"#4cd68a")+bar("😰 توتر",G.stress,"#ff9d3d");
 drawScene();
  $("#bar").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  const m=$("#main");
  let h="";
  if(tab==="life"){
+  if(G.ch){const c=CHAL.find(x=>x.id===G.ch);if(c)h+=`<div class="card" style="border-inline-start:4px solid var(--ac)"><b>${c.ic} تحدي «${c.n}»</b><div class="pill">🎯 ${c.g}</div></div>`;}
   h+=radarCard();
   h+='<div id="log">';
   for(const y of G.log.slice().reverse()){h+=`<div class="y">عمر ${N(y.age)} ${y.age===0?"(الميلاد)":""}</div>`;y.items.forEach(i=>h+=`<p class="${i.c}">${i.t}</p>`);}
@@ -858,10 +914,13 @@ drawScene();
   <div class="pill">ممكن تعمل نشاط واحد كل سنة.</div></div>`;
  }
  if(tab==="own"){
+  h+=`<div class="card"><b>🏦 البنك</b><div class="row"><div class="ic">💳</div><div class="t">${G.loan>0?"قرض شغال":"مفيش قروض"}<small>${G.loan>0?"فاضل "+fmt(G.loan)+" · فايدة ١٢٪ سنويًا · السداد التلقائي ٢٥٪ من دخلك":"القرض بيغطي أي عجز في المصاريف"}</small></div><div class="pill">تقييمك ${N(G.credit||60)}/١٠٠</div></div><div class="grid"><button class="btn" data-loan="50000" ${G.loan+50000>loanCap()?"disabled":""}>اقترض ٥٠ ألف</button><button class="btn" data-repay="50000" ${(G.money<50000||G.loan<=0)?"disabled":""}>سدّد ٥٠ ألف</button></div><div class="pill">سقف القرض بتقييمك: ${fmt(loanCap())}</div></div>`;
   h+=`<div class="card"><b>ممتلكاتك</b>`;
   if(!G.assets.length)h+=`<div class="pill">مفيش ممتلكات لسه.</div>`;
   G.assets.forEach(a=>h+=`<div class="row"><div class="ic">${a.ic}</div><div class="t">${a.n}<small>${fmt(a.v)}</small></div></div>`);
-  h+=`</div><div class="card"><b>💹 استثمارات (${fmt(invTotal())})</b>`;Object.entries(INV).forEach(([k,v])=>{const a=(G.inv||{})[k]||0;h+=`<div class="row"><div class="ic">${v[0]}</div><div class="t">${v[1]}<small>${fmt(a)} · متوقع ${N(v[2])}٪ سنويًا، مخاطرة ${v[3]>20?"عالية":v[3]>8?"متوسطة":"قليلة"}</small></div><button class="btn" data-inv="${k}" data-do="in">+٥٠ ألف</button><button class="btn" data-inv="${k}" data-do="out">سحب</button></div>`;});h+=`</div><div class="card"><b>متجر</b>`;
+  h+=`</div><div class="card"><b>💹 استثمارات (${fmt(invTotal())})</b>`;
+  Object.entries(INV).forEach(([k,v])=>{const a=(G.inv||{})[k]||0;h+=`<div class="row"><div class="ic">${v[0]}</div><div class="t">${v[1]}<small>${fmt(a)} · متوقع ${N(v[2])}٪ سنويًا، مخاطرة ${v[3]>20?"عالية":v[3]>8?"متوسطة":"قليلة"}</small></div><button class="btn" data-inv="${k}" data-do="in">+٥٠ ألف</button><button class="btn" data-inv="${k}" data-do="out">سحب</button></div>`;});
+  h+=`</div><div class="card"><b>متجر</b>`;
   [["car","🚗","عربية",250000],["house","🏠","شقة",900000],["villa","🏡","فيلا الساحل",4000000],["watch","⌚","ساعة فاخرة",90000]].forEach(a=>{h+=`<div class="row"><div class="ic">${a[1]}</div><div class="t">${a[2]}<small>${fmt(a[3])}</small></div><button class="btn p" data-buy="${a[0]}" ${G.money<a[3]||G.age<18?"disabled":""}>اشتري</button></div>`;});
   h+="</div>";
  }
@@ -880,11 +939,13 @@ $("#main").addEventListener("click",e=>{
  if(t.id==="quit"){loseJob("استقلت");flush();render();save();}
  if(t.id==="phd"){G.school={t:"u",y:1,fac:"grad"};money(-90000);addLog("بدأت دراسات عليا.");G.flags.phd=1;flush();render();save();}
  if(t.id==="fs"){const cur=Number(localStorage.getItem('life-fs')||16),nx=cur>=22?14:cur+2;localStorage.setItem('life-fs',nx);document.body.style.fontSize=nx+"px";toast("حجم الخط "+N(nx));}
- if(t.id==="help"){modal(`<h2>❓ إزاي تلعب</h2><div class="tx">• كل سنة بتعدّي بالضغط على زرار السن، وبتقابلك أحداث وقرارات.<br>• القرارات بتأثر على صحتك وفلوسك وعلاقاتك وسعادتك.<br>• فيه قصص بتمتد سنين (أرض العيلة، المشروع، الجواز، الغربة...).<br>• لما تموت، بتشوف نهايتك وبطاقة حياتك وتقدر تشاركها.<br>• ميراثك بيروح للحياة الجاية.<br>• 🌍 تحدي اليوم: نفس الحياة لكل الناس، حاول تحقق هدفه.</div><div class="card"><b>📊 إحصائياتك</b><div>الحيوات: ${N(META_.lives)}</div><div>أفضل نتيجة: ${N(META_.best)}</div><div>الإنجازات: ${N(Object.keys(META_.ach).length)} من ${N(Object.keys(ACH).length)}</div></div><button class="ch" data-a="x">تمام</button>`,a=>closeM());}
+ if(t.id==="help"){modal(`<h2>❓ إزاي تلعب</h2><div class="tx">• كل سنة بتعدّي بالضغط على زرار السن، وبتقابلك أحداث وقرارات.<br>• القرارات بتأثر على صحتك وفلوسك وعلاقاتك وسعادتك.<br>• فيه قصص بتمتد سنين (أرض العيلة، المشروع، الجواز، الغربة...).<br>• لما تموت، بتشوف نهايتك وبطاقة حياتك وتقدر تشاركها.<br>• ميراثك بيروح للحياة الجاية.<br>• 🌍 تحدي اليوم: نفس الحياة لكل الناس، حاول تحقق هدفه.<br>• 🎯 التحديات: ٦ تحديات بشروط وهدف، وكل تحدي بيحفظ أفضل نتيجة.<br>• 🏦 البنك: لو مصاريفك زادت عن فلوسك بيبقى قرض بفايدة ١٢٪، وتقدر تسدد من تاب الممتلكات.</div><div class="card"><b>📊 إحصائياتك</b><div>الحيوات: ${N(META_.lives)}</div><div>أفضل نتيجة: ${N(META_.best)}</div><div>الإنجازات: ${N(Object.keys(META_.ach).length)} من ${N(Object.keys(ACH).length)}</div></div><button class="ch" data-a="x">تمام</button>`,a=>closeM());}
  if(t.id==="snd"){SND=!SND;localStorage.setItem('life-snd',SND?'1':'0');render();}
  if(t.id==="reset"){if(confirm("متأكد؟ هتفقد الحياة الحالية.")){localStorage.removeItem(SAVE);startScreen();}}
  if(t.dataset.rel){const r=rel(t.dataset.rel);if(G.flags.act===G.age){toast("استنى للسنة الجاية");return;}G.flags.act=G.age;r.bond=cl(r.bond+ri(6,14));stat("happy",4);stat("stress",-3);addLog(`قضيت وقت حلو مع ${r.n}.`,"good");r.mem=r.mem||[];if(R()<.5)r.mem.push(pick(["قعدتوا ساعات تتكلموا","خرجتوا مشوار حلو","ضحكتوا من قلبكم","أكلتوا مع بعض"])+" وانت عمرك "+N(G.age));if(r.mem.length>6)r.mem.shift();flush();render();save();}
  if(t.dataset.buy){const m={car:["🚗","عربية",250000],house:["🏠","شقة",900000],villa:["🏡","فيلا الساحل",4000000],watch:["⌚","ساعة فاخرة",90000]}[t.dataset.buy];if(G.money<m[2])return;G.money-=m[2];G.assets.push({id:t.dataset.buy,ic:m[0],n:m[1],v:m[2]});stat("happy",8);addLog(`🛍️ اشتريت ${m[1]}.`,"good");if(t.dataset.buy==="house")addLog("مبقاش عليك إيجار.");flush();render();save();}
+ if(t.dataset.loan){const v=+t.dataset.loan;if(G.loan+v>loanCap()){toast("البنك مش هيوافق على أكتر من "+fmt(loanCap()));return;}G.loan+=v;G.money+=v;G.debt=G.loan;addLog("🏦 خدت قرض "+fmt(v)+".","bad");flush();render();save();}
+ if(t.dataset.repay){const v=Math.min(+t.dataset.repay,G.loan,G.money);if(v<=0)return;G.loan-=v;G.money-=v;G.debt=G.loan;G.credit=cl((G.credit||60)+3);addLog("🏦 سددت "+fmt(v)+" من القرض.","good");flush();render();save();}
  if(t.dataset.inv){G.inv=G.inv||{gold:0,stock:0,bond:0};const k=t.dataset.inv;if(t.dataset.do==="in"){if(G.money<50000){toast("مفيش ٥٠ ألف");return;}G.money-=50000;G.inv[k]+=50000;}else{G.money+=G.inv[k];G.inv[k]=0;}render();save();}
  if(t.dataset.act)doAct(t.dataset.act);
 });
@@ -965,6 +1026,12 @@ function miniPenalty(title,sub,cb){
   modal(h,a=>{a=+a;if(!(a>=0&&a<3)||k>=TOT)return;const kp=R()<.2?a:ri(0,2);const skill=G.health>70?.08:0;const goal=(kp!==a)||R()<.12+skill;k++;hist.push(goal);if(goal){goals++;last="جووون! 🎉 الحارس راح "+tgt[kp];}else last="الحارس صدّها! 🧤 راح "+tgt[kp];
    if(k>=TOT){setTimeout(()=>{closeM();cb({goals});},900);draw();return;}draw();});};
  draw();}
+function challengeList(){
+ const m=chMeta();
+ let h=`<h2>🎯 التحديات</h2><div class="tx">كل تحدي بيبدأ حياة بشروط مختلفة وهدف واضح لازم تحققه قبل ما الحياة تخلص.</div>`;
+ CHAL.forEach(c=>{const b=m[c.id];h+=`<div class="card"><div class="row"><div class="ic">${c.ic}</div><div class="t"><b>${c.n}</b><small>${c.d}</small><small style="color:var(--ac)">🎯 ${c.g}</small></div></div><div class="pill">${b?`${b.won?"✅ خلّصته":"⏳ محاولات: "+N(b.plays||0)} · أفضل نتيجة ${N(b.best||0)}`:"لسه مبدأنوش"}</div><button class="ch" data-a="${c.id}">ابدأ التحدي</button></div>`;});
+ modal(h,a=>{const c=CHAL.find(x=>x.id===a);if(!c)return;closeM();newLife(mname(),R()<.5,null,c.id);});
+}
 function startHeir(){const h=META_.heir;if(!h)return;closeM();const m=R()<.5;META_.heir=null;saveMeta();newLife(m?mname():fname(),m,h);}
 function lineageCard(){const l=(META_.lineage||[]);if(!G||!G.gen||l.length<1)return"";const all=(G.lineage||[]);return `<div class="card"><b>🧬 سلالة العيلة (الجيل ${N(G.gen)})</b>${all.map(x=>`<div class="row"><div class="ic">${x.i||"🕊️"}</div><div class="t">${x.n}<small>الجيل ${N(x.g||1)} · عاش ${N(x.a)} سنة · ${x.e}</small></div></div>`).join("")}<button class="ch" onclick="dynastyCard()">🧬 بطاقة السلالة (صورة للمشاركة)</button></div>`;}
 function startScreen(){
@@ -976,8 +1043,8 @@ function startScreen(){
  ${(META_.hall&&META_.hall.length)?`<div class="card"><b>🏆 قاعة المشاهير</b>${META_.hall.map((h,i)=>`<div style="padding:4px 0">${i+1}. ${h.n} · ${N(h.a)} سنة · ${h.e} · ⭐${N(h.s)}</div>`).join("")}</div>`:""}<div class="pill">الحيوات السابقة: ${N(META_.lives)} · أفضل نتيجة: ${N(META_.best)}${META_.legacy?` · ميراث جاهز: ${fmt(META_.legacy)}`:""}</div>
  <div style="margin:8px 0">${Object.entries(DF).map(([k,v])=>`<button class="btn ${DIFF===k?"p":""}" data-d="${k}">${v.n}</button>`).join("")}</div>
  <input type="text" id="nameIn" placeholder="اسمك" maxlength="14" value="">
- <button class="ch" data-a="m">👦 ولد</button><button class="ch" data-a="f">👧 بنت</button><button class="ch" data-a="r">🎲 عشوائي بالكامل</button>${META_.heir?`<button class="ch" data-a="heir" style="background:linear-gradient(90deg,#4cd68a,#2e9e57);color:#06210f">🧬 كمّل السلالة: ابن/بنت ${META_.heir.name} (الجيل ${N((META_.heir.gen||1)+1)})</button>`:""}<button class="ch" data-a="daily">🌍 تحدي اليوم (نفس الحياة لكل الناس)<small>${GOALS?GOALS[dailyKey()%GOALS.length][1]:""}</small></button>`;
- modal(h,a=>{if(a.length===0)return;if(a==="daily"){startDaily();return;}if(a==="heir"){startHeir();return;}let m=a==="m";if(a==="r")m=R()<.5;let n=($("#nameIn").value||"").trim()||(m?mname():fname());closeM();newLife(n,m);});
+ <button class="ch" data-a="m">👦 ولد</button><button class="ch" data-a="f">👧 بنت</button><button class="ch" data-a="r">🎲 عشوائي بالكامل</button><button class="ch" data-a="ch">🎯 التحديات (٦ تحديات بأهداف)<small>خلصت ${N(chDone())} من ${N(CHAL.length)}</small></button>${META_.heir?`<button class="ch" data-a="heir" style="background:linear-gradient(90deg,#4cd68a,#2e9e57);color:#06210f">🧬 كمّل السلالة: ابن/بنت ${META_.heir.name} (الجيل ${N((META_.heir.gen||1)+1)})</button>`:""}<button class="ch" data-a="daily">🌍 تحدي اليوم (نفس الحياة لكل الناس)<small>${GOALS?GOALS[dailyKey()%GOALS.length][1]:""}</small></button>`;
+ modal(h,a=>{if(a.length===0)return;if(a==="ch"){challengeList();return;}if(a==="daily"){startDaily();return;}if(a==="heir"){startHeir();return;}let m=a==="m";if(a==="r")m=R()<.5;let n=($("#nameIn").value||"").trim()||(m?mname():fname());closeM();newLife(n,m);});
 }
 function init(){
  buildBar();
@@ -985,6 +1052,6 @@ function init(){
   modal(`<h2>أهلًا من تاني</h2><div class="tx">لقيت حياة محفوظة: <b>${G.name}</b> عمر ${N(G.age)}.</div><button class="ch" data-a="c">كمّل ▶️</button><button class="ch" data-a="n">حياة جديدة</button>`,a=>{closeM();if(a==="n"){startScreen();}});return;}}catch(e){}
  startScreen();
 }
-window.__dbg={get META(){return META_;},startScreen,drawScene,EV,endLife,startDaily,get G(){return G;},ageUp,newLife,share:shareCard};
+window.__dbg={CHAL,challengeList,get META(){return META_;},startScreen,drawScene,EV,endLife,startDaily,get G(){return G;},ageUp,newLife,share:shareCard};
 init();
 </script></body></html>
