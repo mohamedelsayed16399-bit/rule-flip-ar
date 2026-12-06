@@ -33,8 +33,18 @@
   .skin .need { position:absolute; bottom:-8px; font-size:10px; background:#333; color:#ffd54a; border-radius:6px; padding:0 5px; }
   #challengeNote { color:#ff9a3c; font-weight:bold; font-size:clamp(15px,4.4vw,20px); margin-top:8px; }
 </style>
+<style>/* muse sim-fix #2: loading screen (pure CSS, no external assets) */
+#muse-loader{position:fixed;inset:0;z-index:99999;background:#0b1020;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Tahoma,Arial,sans-serif;text-align:center;padding:20px}
+#muse-loader .muse-spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:#ffd35a;animation:muse-spin .9s linear infinite}
+#muse-loader .muse-t{font-size:18px;font-weight:700}
+#muse-loader .muse-s{font-size:13px;opacity:.75}
+@keyframes muse-spin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
+<div id="muse-loader" role="status" aria-label="جارٍ التحميل"><div class="muse-spin"></div><div class="muse-t">جارٍ التحميل…</div><div class="muse-s">لحظة واحدة…</div></div>
+<script>window.__museHideLoader=function(){var e=document.getElementById('muse-loader');if(e)e.style.display='none';};addEventListener('load',function(){setTimeout(window.__museHideLoader,400)});setTimeout(window.__museHideLoader,20000);</script>
+
 <canvas id="game"></canvas>
 <div id="topbar" class="hidden">
   <button id="muteBtn" title="الصوت">🔊</button>
