@@ -432,6 +432,9 @@ const LAW_EMOJI={gravity:'🙃',mirror:'🔁',speed:'🔥',slow:'🐌',dark:'�
 // ---------- Skins ----------
 const SKINS=[{e:'🏃',need:0},{e:'🚀',need:500},{e:'🐪',need:1500},{e:'👑',need:3000}];
 
+// Safe storage wrapper: blocked storage must never break boot
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
 // ---------- State ----------
 const S={
   running:false, paused:false, over:false,
@@ -445,8 +448,8 @@ const S={
   combo:0, comboT:0, lawsSeenCount:0, level:1, startHigh:0,
   magnetT:0, slowT:0, heartT:0, world:-1, powersGot:0, demo:false, musT:0, musStep:0, feverT:0, feverUsed:false, feverCount:0, dashCD:0, dashCount:0, happyT:0, dying:0, punchT:0,
   ach:{}, trail:[], stats:{games:0,coins:0,bestT:0},
-  high:+(localStorage.getItem('rf_high')||0),
-  skin:localStorage.getItem('rf_skin')||'🏃',
+  high:+(LS.get('rf_high')||0),
+  skin:LS.get('rf_skin')||'🏃',
   daily:false, challenge:0,
 };
 const has=id=>S.laws.some(l=>l.id===id);
@@ -483,8 +486,8 @@ function botDir(){
 
 // ---------- UI ----------
 const ACH_NAMES={coin1:'أول جنيه 💰',coin25:'25 جنيه في جيم 🤑',alive60:'عشت دقيقة كاملة ⏱️',alive120:'عشت دقيقتين 🕐',boss1:'نجوت من الجبل 🏔️',combo5:'5 فلوس ورا بعض 🔥',score1000:'1000 نقطة ⭐',laws6:'شفت 6 قوانين في جيم ⚖️',challenger:'كسرت تحدي صاحبك 🎯',daily:'لعبت تحدي النهاردة 📅',twins:'نجوت من التوأم 👯',falcon:'نجوت من الصقر 🦅',dash25:'25 اندفاعة ⚡'};
-try{ S.ach=JSON.parse(localStorage.getItem('rf_ach')||'{}'); }catch(e){ S.ach={}; }
-try{ S.stats=JSON.parse(localStorage.getItem('rf_stats')||'{"games":0,"coins":0,"bestT":0}'); }catch(e){}
+try{ const a=JSON.parse(LS.get('rf_ach')||'{}'); S.ach=(a&&typeof a==='object'&&!Array.isArray(a))?a:{}; }catch(e){ S.ach={}; }
+try{ const st=JSON.parse(LS.get('rf_stats')||'null'); if(st&&typeof st==='object'&&!Array.isArray(st))S.stats={games:+st.games||0,coins:+st.coins||0,bestT:+st.bestT||0}; }catch(e){}
 function unlock(id){ if(S.ach[id])return; S.ach[id]=1; try{localStorage.setItem('rf_ach',JSON.stringify(S.ach));}catch(e){}
   addText(W/2,H*.55,'🏅 إنجاز جديد: '+(ACH_NAMES[id]||id),'#ffd54a'); beep(1000,.1,'sine',.14); setTimeout(()=>beep(1400,.14,'sine',.12),90); }
 const $=id=>document.getElementById(id);
@@ -495,7 +498,7 @@ function renderSkins(){
     const locked=S.high<sk.need;
     b.className='skin'+(locked?' locked':'')+(S.skin===sk.e&&!locked?' sel':'');
     b.innerHTML=sk.e+(locked?`<span class="need">${sk.need}⭐</span>`:'');
-    if(!locked)b.onclick=()=>{ S.skin=sk.e; localStorage.setItem('rf_skin',sk.e); renderSkins(); beep(900,.06,'sine',.1); };
+    if(!locked)b.onclick=()=>{ S.skin=sk.e; LS.set('rf_skin',sk.e); renderSkins(); beep(900,.06,'sine',.1); };
     el.appendChild(b);
   }
 }
@@ -570,7 +573,7 @@ function endGame(){
   S.stats.coins+=S.coins; if(S.t>S.stats.bestT)S.stats.bestT=Math.floor(S.t);
   try{localStorage.setItem('rf_stats',JSON.stringify(S.stats));}catch(e){}
   let newHigh=false;
-  if(sc>S.high){ S.high=sc; localStorage.setItem('rf_high',S.high); newHigh=true; }
+  if(sc>S.high){ S.high=sc; LS.set('rf_high',S.high); newHigh=true; }
   const fresh=SKINS.filter(sk=>sk.need>S.startHigh&&sk.need<=S.high);
   $('overHi').textContent=(newHigh?'🏆 رقم قياسي جديد! ':'')+'🏆 أعلى نتيجة: '+S.high+(fresh.length?'  •  🎁 اتفتح سكن جديد: '+fresh.map(f=>f.e).join(' '):'');
   $('finalScore').textContent=sc;
@@ -973,12 +976,13 @@ requestAnimationFrame(loop);
 </script>
 <!-- muse-fix: localStorage export/import -->
 <div style="margin:12px;text-align:center">
- <button onclick="museExportLS()">تصدير البيانات</button>
- <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+ <button onclick="museExportLS()" style="min-height:44px;padding:10px 16px">تصدير البيانات</button>
+ <label style="cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
 </div>
 <script>
-function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
-function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+function museToast(m){var t=document.getElementById('museToast');if(!t){t=document.createElement('div');t.id='museToast';t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:10px;z-index:99999;max-width:90vw;text-align:center';document.body.appendChild(t);}t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},2600);}
+function museExportLS(){var d={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}}catch(e){}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;Object.keys(d).forEach(function(k){if(typeof d[k]==='string'){try{localStorage.setItem(k,d[k]);}catch(e){}}});location.reload();}catch(e){museToast('ملف غير صالح ⚠️');}};r.readAsText(f);}
 </script>
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }

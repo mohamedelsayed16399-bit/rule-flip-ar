@@ -1,6 +1,6 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0429 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
 // المشروع: rule-flip-ar | الكاش: rule-flip-ar-v3 | CORE من لقطة المصدر الحقيقي (sources/rule-flip-ar/) فقط
-const CACHE = 'rule-flip-ar-v4';
+const CACHE = 'rule-flip-ar-v5';
 const CORE = ['./', './index.html', './life-sim/index.html'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
