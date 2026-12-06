@@ -45,7 +45,7 @@
   <h1>⚖️ القانون اتغير</h1>
   <h2>كل كام ثانية قانون جديد.. هتعيش قد إيه؟</h2>
   <div id="challengeNote" class="hidden"></div>
-  <p>تحرك يمين وشمال (أسهم أو دوس على نص الشاشة).<br>اهرب من الصخور ☄️ ولمّ الفلوس 💰.<br>17 قانون ممكن يقلبوا عليك، وساعات 2 أو 3 مع بعض!<br>دوس مسافة (أو دبل-تاب على الموبايل) للاندفاعة ⚡.. بتعدّي من الصخور!</p>
+  <p>تحرك يمين وشمال (أسهم أو دوس على نص الشاشة).<br>اهرب من الصخور ☄️ ولمّ الفلوس 💰.<br>19 قانون ممكن يقلبوا عليك، وساعات 2 أو 3 مع بعض!<br>دوس مسافة (أو دبل-تاب على الموبايل) للاندفاعة ⚡.. بتعدّي من الصخور!</p>
   <p class="lawlist" id="statLine"></p>
   <p class="lawlist" id="achLine"></p>
   <div class="lawlist">❤️ 3 قلوب &nbsp;•&nbsp; 🏔️ الجبل بييجي كل 45 ثانية &nbsp;•&nbsp; 😅 النجاة بأعجوبة = نقاط</div>
@@ -123,6 +123,8 @@ const LAWS=[
  {id:'ice',     name:'🧊 أرضية متزحلقة!', desc:'الحركة بتزحلق!', dur:9},
  {id:'flip',    name:'🔃 الدنيا مقلوبة!', desc:'الشاشة بالعكس!', dur:8},
  {id:'chaos',   name:'🌀 صخور سايحة!', desc:'الصخور بتمشي يمين وشمال!', dur:9},
+ {id:'goldmagnet', name:'🧲 مغناطيس الذهب!', desc:'الفلوس بتتنجذب ليك!', dur:8},
+ {id:'fever',   name:'🤑 حمى الذهب!', desc:'الفلوس ×2 لفترة قصيرة!', dur:6},
 ];
 const WORLDS=[
  {name:'الصحراء',e:'🏜️',h:35},
@@ -415,7 +417,7 @@ function drawPlayerShape(){
 }
 
 
-const LAW_EMOJI={gravity:'🙃',mirror:'🔁',speed:'🔥',slow:'🐌',dark:'🌑',giant:'🦣',rain:'☄️',luck:'🍀',earthq:'🌋',wind:'💨',tiny:'🐜',coinrain:'🤑',shield:'🛡️',swarm:'🐝',ice:'🧊',flip:'🔃',chaos:'🌀'};
+const LAW_EMOJI={gravity:'🙃',mirror:'🔁',speed:'🔥',slow:'🐌',dark:'🌑',giant:'🦣',rain:'☄️',luck:'🍀',earthq:'🌋',wind:'💨',tiny:'🐜',coinrain:'🤑',shield:'🛡️',swarm:'🐝',ice:'🧊',flip:'🔃',chaos:'🌀',goldmagnet:'🧲',fever:'🤑'};
 
 // ---------- Skins ----------
 const SKINS=[{e:'🏃',need:0},{e:'🚀',need:500},{e:'🐪',need:1500},{e:'👑',need:3000}];
@@ -600,6 +602,8 @@ function pickLaw(){
   S.lawsSeenCount+=chosen.length; if(S.lawsSeenCount>=6)unlock('laws6');
   if(has('wind'))S.windDir=R()<0.5?-1:1;
   if(has('shield'))S.shieldLeft=1;
+  if(has('goldmagnet'))S.magnetT=8;
+  if(has('fever'))S.feverT=6;
   applySize();
   S.banner=chosen.length>1
     ? {txt:'🌀 قانونين مع بعض!', sub:chosen.map(l=>l.name).join(' + ')}
