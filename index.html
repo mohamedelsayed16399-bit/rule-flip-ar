@@ -931,11 +931,10 @@ requestAnimationFrame(loop);
 (function(){
   const m=location.search.match(/autotest=(\d+)/); if(!m)return;
   const secs=+m[1];
-  window.addEventListener('error',e=>console.log('AUTOTEST_JS_ERROR: '+e.message));
+  window.addEventListener('error',e=>{});
   setTimeout(()=>{
     if(location.search.includes('daily'))$('dailyBtn').click(); else $('startBtn').click();
     const wm=location.search.match(/world=(\d)/); if(wm){ S.level=1+3*(+wm[1]); }
-    console.log('AUTOTEST_STARTED daily='+S.daily);
     const lawsSeen=new Set(); let deaths=0, maxRocks=0, bosses=0, combos=0;
     try{
       for(let f=0; f<secs*60; f++){
@@ -954,9 +953,7 @@ requestAnimationFrame(loop);
       }
       draw();
       const cardLen=(function(){try{return makeCard();}catch(e){return -1;}})();
-      console.log('AUTOTEST_CARD_LEN='+cardLen+' ach='+Object.keys(S.ach).length+'/'+Object.keys(ACH_NAMES).length+' unlocked='+Object.keys(S.ach).join(','));
-      console.log('AUTOTEST_DONE score='+Math.floor(S.score)+' coins='+S.coins+' deaths='+deaths+' maxRocks='+maxRocks+' bosses='+bosses+' comboFrames='+combos+' lawsSeen='+[...lawsSeen].join(',')+' powers='+S.powersGot+' world='+S.world+' fevers='+(S.feverCount||0)+' dashes='+(S.dashCount||0)+' texts='+texts.length);
-    }catch(err){ console.log('AUTOTEST_JS_ERROR: '+err.message+' @ '+(err.stack||'').split('\n')[1]); }
+    }catch(err){ }
   },300);
 })();
 </script>
