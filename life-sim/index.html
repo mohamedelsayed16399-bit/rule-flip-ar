@@ -36,6 +36,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .row .ic{font-size:26px;flex:0 0 auto}.row .t{flex:1;min-width:0}.row small{display:block;color:var(--mu)}
 .row .btn{flex:0 0 auto;white-space:nowrap}
 @media(max-width:365px){.row{flex-wrap:wrap;gap:8px}.row .t{flex:1 1 calc(100% - 44px)}.row .btn{flex:0 1 auto;margin:2px 0;padding:8px 6px;font-size:13px;text-align:center}}
+.card.cmp .row{display:grid;grid-template-columns:1fr 74px;align-items:center;gap:8px}
+.card.cmp .row .t{flex:none;min-width:0}
+.card.cmp .row .pill{justify-self:center;text-align:center;line-height:1.3}
 .btn{background:var(--card2);padding:9px 13px;border-radius:10px;margin:3px}.btn:active{background:#4a3c80}.btn.p{background:var(--ac);color:#2a1a00;font-weight:700}.btn[disabled]{opacity:.4}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid .btn{margin:0;text-align:center}
@@ -1201,7 +1204,7 @@ function genCompareCard(){
   ["🎂 العمر دلوقتي",p.a!==undefined?N(p.a)+" سنة":"مش متسجل",N(G.age)+" سنة",p.a!==undefined?Math.sign(G.age-p.a):null],
   ["😊 السعادة",p.h!==undefined?N(p.h)+"٪":"مش متسجل",N(G.happy)+"٪",p.h!==undefined?Math.sign(G.happy-p.h):null]
  ];
- return `<div class="card"><b>🧬 مقارنة الأجيال</b><div class="pill">${who} ضدك</div>`
+ return `<div class="card cmp"><b>🧬 مقارنة الأجيال</b><div class="pill">${who} ضدك</div>`
   +rows.map(r=>`<div class="row"><div class="t">${r[0]}<small>${who}: ${r[1]} — إنت: ${r[2]}</small></div><div class="pill">${r[3]===null?"؟ مش متاح":r[3]>0?"▲ أحسن":r[3]<0?"▼ أقل":"= زي"}</div></div>`).join("")
   +`<div class="row"><div class="t">🏁 النهاية<small>${who}: ${p.e||"مش متسجل"}</small></div><div class="pill">الجيل ${N(p.g||1)}</div></div>`
   +`<div class="pill">نتيجتك ${N(score())}${p.s!==undefined?" — نتيجة "+who+": "+N(p.s):""}</div></div>`;
