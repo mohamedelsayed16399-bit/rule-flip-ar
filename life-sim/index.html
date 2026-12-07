@@ -116,7 +116,7 @@ pass:["🕊️","حياة بسيطة","مت وإنت راضي (سعادة ٧٠+)
  fam:["👨‍👩‍👧‍👦","جد وجدة","بقى عندك أحفاد"],poor:["🌱","من الصفر","ابدأ في أسرة فقيرة وعدّي ٥٠٠ ألف"],villa:["🏡","فيلا الساحل","اشتري فيلا"],all:["🧩","متكامل","صحة وذكاء وجمال وعلاقات ٧٠+ بعد الأربعين"],faith:["🌙","القلب المطمئن","إيمان ٩٠٪ بعد الأربعين"],abroad:["🛫","مغترب","اشتغل بره مصر"],gm:["🏆","المتفوق","جيب مجموع ٩٥٪+ في الثانوية"]
 ,
  dog:["🐶","صاحب الوفا","اتبنى كلب وودّعه"],lead:["🧭","قائد فريق","اتقبل قيادة فريق وقت الأزمة"],jump:["🚀","قفزة وظيفية","غيّر شغلك لشركة أكبر"],rich2:["🏘️","كبير العمارة","حل مشكلة الجيران"],ram:["🌙","مائدة الرحمن","اعمل مائدة رحمن في رمضان"],
- mc:["💞","جوازنا أقوى","نجّح جوازك بعد أزمة"],um:["🕋","زائر الحرمين","اعتمر وشوف الكعبة"],
+ stand:["🫱","سند","حد وقف جنبك وقت الضيقة"],mc:["💞","جوازنا أقوى","نجّح جوازك بعد أزمة"],um:["🕋","زائر الحرمين","اعتمر وشوف الكعبة"],
  memoir:["📖","كاتب مذكراته","اكتب مذكراتك"],vol:["🏅","متطوع","اتكرم على التطوع"],will:["⚖️","وصية عادلة","اكتب وصيتك"],
  proud:["🥹","أب فخور","ابنك ينجح برة"],heir:["🏺","وريث","خد نصيبك من ميراث العيلة"],
  cafe:["☕","صاحب كافيه","افتح كافيه"],chain:["🚀","سلسلة ناجحة","نجّح مشروعك لسلسلة فروع"],flat:["🏠","ملكت شقتك","اشتري شقة بالتقسيط وسلّمها"],fit:["🏃","جسم حديد","التزم بالرياضة بعد إنذار الصحة"],
@@ -262,6 +262,11 @@ function favModal(){const L=(G.favors||[]).slice().reverse();
  modal(h,a=>{if(a==="close")closeM();});}
 function owedTotal(){return (G.rels||[]).reduce((a,r)=>a+(r.owe||0),0);}
 function helpedWho(){return (G.rels||[]).filter(r=>r.helped>0);}
+function unpaidFavs(){const seen={};return (G.favors||[]).filter(f=>f.k!=="back"&&f.n).filter(f=>{const r=(G.rels||[]).find(x=>x.n===f.n);if(!r||!r.alive||r.repaid||(r.bond||0)<30||seen[f.n])return false;seen[f.n]=1;return true;});}
+function favBackAmt(f){return Math.max(20000,Math.min(150000,Math.round(((f&&f.amt)||40000)*0.8/5000)*5000));}
+function standByTxt(n){const v=Math.abs(Math.round(+n||0));if(v===1)return "وواحد من أصحابك ممكن يقف جنبك";if(v===2)return "واتنين من أصحابك ممكن يقفوا جنبك";return "و"+N(v)+" من أصحابك ممكن يقفوا جنبك";}
+function inHardship(){if(!G||G.dead)return false;const inc=income()||30000;return G.money<inc*1.5||G.health<38||G.stress>78||(!G.job&&G.age>=35)||(G.age>=72&&G.social<35);}
+const nPpl=n=>{const v=Math.abs(Math.round(+n||0));if(v===1)return "شخص واحد";if(v===2)return "شخصين";return N(v)+" أشخاص";};
 function alive(){return G.rels.filter(r=>r.alive);}
 function has(t){return G.tags.includes(t);}
 function tag(t){if(!has(t))G.tags.push(t);}
@@ -296,9 +301,20 @@ E({id:"fr_oper",a:36,b:74,w:2.6,ok:()=>{const f=rel("fr0");return f&&f.alive&&f.
  {t:"أساعد بجزء (٢٥ ألف)",f(){const f=rel("fr0");f.oper=1;money(-25000,"مساعدة في العملية");helpRec(f,"part",25000);f.bond=cl(f.bond+13);stat("happy",3);addLog("ساعدت بجزء من مصاريف العملية.","good");}},
  {t:"أزوره بس",f(){const f=rel("fr0");f.oper=1;f.bond=cl(f.bond+5);stat("happy",1);addLog("زرته في المستشفى وطمنت عليه.");}},
  {t:"مش هقدر",f(){const f=rel("fr0");f.oper=1;f.bond=cl(f.bond-14);stat("stress",4);addLog("ماسألتش عليه، وحس إنك سيبته.","bad");}}]});
-E({id:"fr_repay",a:28,b:86,w:3,ok:()=>helpedWho().some(r=>r.alive&&!r.repaid&&r.bond>35),t:"صاحبك اللي وقفت جنبه زمان سمع إنك في ضيقة، وجالك من نفسه.",c:[
- {t:"أقبل مساعدته 🤝",f(){const f=helpedWho().find(r=>r.alive&&!r.repaid&&r.bond>35);f.repaid=1;const amt=Math.max(25000,Math.min(140000,Math.round((income()||40000)*1.2)));money(amt,"صاحبك رجّعلك الجميل");HL().took++;favRec(f.n,"back",amt);f.bond=cl(f.bond+10);stat("happy",9);addLog("🤝 "+f.n+" وقف جنبك وقت الضيقة وقال: «إنت ما سبتنيش وقتها».","big");}},
- {t:"أشكره وأرفض بأدب",f(){const f=helpedWho().find(r=>r.alive&&!r.repaid&&r.bond>35);f.repaid=1;f.bond=cl(f.bond+6);stat("happy",3);addLog("رفضت بأدب، بس عرفت إنه جدع.");}}]});
+E({id:"fav_return",a:18,b:96,w:4.2,ok:()=>inHardship()&&unpaidFavs().length>0,
+ tf:()=>{const f=unpaidFavs()[0];return f?("الدنيا ضاقت بيك، و"+f.n+" سمع باللي إنت فيه وجالك من نفسه من غير ما تطلب: «إنت ما سبتنيش وقتها»."):"";},
+ t:"",c:[
+ {t:"أقبل فلوسه 🤝",tf:()=>{const f=unpaidFavs()[0];return f?("أقبل فلوسه ("+fmt(favBackAmt(f))+") 🤝"):"أقبل فلوسه 🤝";},f(){const f=unpaidFavs()[0];if(!f)return;const r=G.rels.find(x=>x.n===f.n);
+   const amt=favBackAmt(f);
+   money(amt,"فلوس من "+f.n.split(" ")[0]);favRec(f.n,"back",amt);r.repaid=1;r.bond=cl(r.bond+12);HL().took++;
+   stat("happy",9);ach("stand");addLog("🤝 "+f.n+" وقف جنبك وقت الضيقة وحطّ في إيدك "+fmt(amt)+" وقال: «إنت ما سبتنيش وقتها».","big");}},
+ {t:"أقبل إنه يفضل معايا في البيت 🏠",f(){const f=unpaidFavs()[0];if(!f)return;const r=G.rels.find(x=>x.n===f.n);
+   favRec(f.n,"back",0);r.repaid=1;r.bond=cl(r.bond+10);HL().took++;
+   stat("health",8);stat("social",6);stat("stress",-10);stat("happy",7);ach("stand");
+   addLog("🏠 "+f.n+" فضل معاك في البيت لحد ما قمت تاني، من غير ما تطلب منه.","good");}},
+ {t:"مش هطلب من حد 🙅",f(){const f=unpaidFavs()[0];if(!f)return;const r=G.rels.find(x=>x.n===f.n);
+   if(r)r.bond=cl(r.bond-6);stat("stress",6);stat("happy",-4);
+   addLog("🙅 الدنيا ضاقت وعزّ عليك تمد إيدك، وسكتّ.","bad");}}]});
 E({id:"sib_help",a:26,b:62,w:2.6,ok:()=>G.rels.some(r=>r.sib&&r.alive&&!r.sibHelp&&r.bond>30)&&G.money>25000,t:"أخوك/أختك في ضيقة ومحتاجين ٣٠ ألف، وبيقولوا إنهم هيرجّعوها.",c:[
  {t:"أسلفهم ٣٠ ألف",f(){const x=G.rels.find(r=>r.sib&&r.alive&&!r.sibHelp);x.sibHelp=1;money(-30000,"سلفة لأخوك");helpRec(x,"loan",30000);x.bond=cl(x.bond+15);stat("happy",3);addLog("🤝 سلفت أخوك، وقال هيرجّعهم أول ما يقدر.","good");}},
  {t:"أساعدهم باللي أقدر عليه (١٠ آلاف)",f(){const x=G.rels.find(r=>r.sib&&r.alive&&!r.sibHelp);x.sibHelp=1;money(-10000,"مساعدة لأخوك");helpRec(x,"part",10000);x.bond=cl(x.bond+7);}},
@@ -764,10 +780,11 @@ function runEvents(list,done){
  const next=()=>{if(!G)return;flush();render();if(G.miniNext){const mm=G.miniNext;G.miniNext=null;G.pending=1;(mm.mini==='pitch'?miniPitch:mm.mini==='drive'?miniDrive:mm.mini==='pen'?miniPenalty:miniMemory)(mm.title,mm.sub,mv=>{if(G)G.pending=null;try{mm.done(mv);}catch(x){}clamp();flush();render();runEvents(list,done);});return;}runEvents(list,done);};
  if(e.id==="twgame"){G.pending=1;addLog("• امتحان الثانوية العامة: اللحظة الحاسمة");miniQuiz("📝 امتحان الثانوية العامة","جاوب بسرعة، كل سؤال ليه ٨ ثواني!",5,(ok,n)=>{if(G)G.pending=null;const b=(ok-2)*2;if(G.flags.twScored){G.gpa=cl((G.gpa||50)+b);addLog("📝 أدائك في الامتحان ("+N(ok)+" من "+N(n)+") خلّى المجموع "+(b>=0?"يزيد ":"ينقص ")+N(Math.abs(b))+"٪ ليبقى "+N(G.gpa)+"٪.","big");}else G.flags.twBonus=b;if(ok>=n)ach("quiz5");stat("stress",ok>=3?-3:6);G.flags.twDone=1;runEvents(list,done);});return;}
  if(e.id==="univ"){if(G.edu!=="hs"&&!G.gpa){G.gpa=cl(G.smarts*.4+30);}G.pending=1;uniChoice(()=>{if(G)G.pending=null;runEvents(list,done);});return;}
+ if(typeof e.tf==="function"){try{const _t=e.tf();if(_t)e.t=_t;}catch(x){}}
  const cs=e.c.filter(c=>!c.ok||c.ok());
  const dis=e.c.filter(c=>c.ok&&!c.ok());
  let h=`<div class="pill">${stage(G.age)[2]} عمرك ${ageTxt(G.age)}</div><div class="tx">${e.t}</div>`;
- e.c.forEach((c,i)=>{h+=`<button class="ch" data-a="${i}" ${c.ok&&!c.ok()?"disabled style='opacity:.4'":""}>${c.t}${c.s?`<small>${c.s}</small>`:""}</button>`;});
+ e.c.forEach((c,i)=>{let _ct=c.t;if(typeof c.tf==="function"){try{_ct=c.tf()||c.t;}catch(x){}}h+=`<button class="ch" data-a="${i}" ${c.ok&&!c.ok()?"disabled style='opacity:.4'":""}>${_ct}${c.s?`<small>${c.s}</small>`:""}</button>`;});
  G.pending=1;
  modal(h,i=>{const c=e.c[i];if(c.ok&&!c.ok())return;if(G)G.pending=null;closeM();addLog("• "+e.t.replace(/<[^>]+>/g,""));c.f&&c.f();e.after&&e.after();clamp();flush();render();setTimeout(next,60);});
 }
@@ -1194,7 +1211,8 @@ drawScene();
    h+=`<div class="card"><b>🤝 مواقفك مع الناس</b><div class="pill">ساعدت ${nTimes(_g)}، حد وقف جنبك ${nTimes(_t)}${_o?`، ليك عند الناس ${fmt(_o)}`:""}</div>`;
    {const _hw=helpedWho(),_gave=_hw.filter(r=>!r.repaid),_back=_hw.filter(r=>r.repaid);
     if(_gave.length)h+=`<div class="pill">🤝 ساعدت: ${_gave.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_gave.length>3?" +"+N(_gave.length-3):""}</div>`;
-    if(_back.length)h+=`<div class="pill">✅ ردّوا الجميل: ${_back.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_back.length>3?" +"+N(_back.length-3):""}</div>`;}
+    if(_back.length)h+=`<div class="pill">✅ ردّوا الجميل: ${_back.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_back.length>3?" +"+N(_back.length-3):""}</div>`;
+    {const _sb=unpaidFavs();if(_sb.length&&inHardship())h+=`<div class="pill">🫱 إنت في ضيقة، ${standByTxt(_sb.length)}: ${_sb.slice(0,3).map(f=>f.n.split(" ")[0]).join("، ")}</div>`;}}
    {const _fv=(G.favors||[]).slice(-1);
     if(_fv.length)h+=`<div class="pill">آخر موقف: ${_fv.map(f=>(f.n||"حد").split(" ")[0]+" (لما كنت "+ageTxt(f.a)+")").join("، ")}</div>`;
     h+=`<button class="btn" data-fav="1">📜 سجل المواقف (${N((G.favors||[]).length)})</button>`;}
@@ -1427,6 +1445,6 @@ function sceneLoop(now){
  try{drawScene(now);}catch(e){}
 }
 function startScene(){if(sceneRaf!==null)return;try{sceneRaf=requestAnimationFrame(sceneLoop);}catch(e){}}
-window.__dbg={CHAL,startScene,pauseScene,album,applyJobFinal,miniInterview,challengeList,profileScreen,ENDINGS,lifeBook,bookChapters,setMusic,startMusic,stopMusic,get MUS(){return MUS;},get AC(){return AC;},get musTimer(){return musTimer;},sfx,get META(){return META_;},startScreen,drawScene,EV,endLife,startDaily,get G(){return G;},ageUp,newLife,share:shareCard};
+window.__dbg={CHAL,startScene,pauseScene,album,applyJobFinal,miniInterview,challengeList,profileScreen,ENDINGS,lifeBook,bookChapters,runEvents,setMusic,startMusic,stopMusic,get MUS(){return MUS;},get AC(){return AC;},get musTimer(){return musTimer;},sfx,get META(){return META_;},startScreen,drawScene,EV,endLife,startDaily,get G(){return G;},ageUp,newLife,share:shareCard};
 init();
 </script></body></html>
