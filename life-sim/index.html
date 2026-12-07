@@ -15,9 +15,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 #stats{padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;background:var(--card)}
 .st{font-size:12px}.st .bar{height:8px;background:#0003;border-radius:5px;overflow:hidden;margin-top:2px}.st .bar i{display:block;height:100%;border-radius:5px;transition:width .4s}
 #stats .st .bar i{transition:none}
-#main{flex:1;overflow:auto;padding:10px 12px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent)}
+#main{flex:1;overflow:auto;padding:10px 12px 26px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 52px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 52px),transparent)}
 #main::after{content:"";display:block;height:34px}
-#main.sc{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 34px),transparent)}
+#main.sc{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 52px),transparent);mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 52px),transparent)}
 #log .y{margin:12px 0 4px;color:var(--ac);font-weight:700;font-size:14px}
 #log p{margin:3px 0;padding:8px 10px;background:var(--card);border-radius:10px;font-size:15px;line-height:1.6}
 #log p.good{border-inline-start:4px solid var(--g)}#log p.bad{border-inline-start:4px solid var(--r)}#log p.big{border-inline-start:4px solid var(--ac);background:var(--card2)}
@@ -1339,7 +1339,7 @@ const LIFE_GOALS=[
  {id:"bff",ic:"🤝",t:"صاحبك معاك لآخر العمر",ok:g=>g.age>=60&&g.rels.some(r=>r.fr&&r.alive&&r.bond>=60)},
  {id:"worship",ic:"🕋",t:"أدّي الحج أو العمرة",ok:g=>!!g.flags.hajj||!!g.flags.ev_um1},
  {id:"biz",ic:"🏢",t:"افتح مشروعك الخاص",ok:g=>(g.flags.bizLvl||0)>0||g.tags.includes("owner")},
- {id:"happy70",ic:"😊",t:"عِش ٧٠ سنة وسعادتك ٧٠٪+",ok:g=>g.age>=70&&g.happy>=70}
+ {id:"happy70",ic:"😊",t:"عِش ٧٠ سنة وسعادتك ٧٠٪ أو أكتر",ok:g=>g.age>=70&&g.happy>=70}
 ];
 function pickGoals(n){const a=LIFE_GOALS.slice();const out=[];while(out.length<n&&a.length){out.push(a.splice(Math.floor(R()*a.length),1)[0].id);}return out;}
 function goalDef(id){return LIFE_GOALS.find(g=>g.id===id);}
@@ -1403,7 +1403,7 @@ function profileScreen(){
  const pct=Math.round(seen/Math.max(1,tot)*100);
  let h=`<h2>📊 ملف حياتك</h2><div class="tx">كل حياة عشتها سابت أثر. هنا تلاقي حصيلتك.</div>`;
  h+=`<div class="card"><b>الأرقام</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">`
-  +[[ "🍼","حيوات عشتها",N(lives)],[ "⭐","أفضل نتيجة",N(m.best||0)],[ "🏅","الإنجازات",N(achN)+" من "+N(achT)],[ "🎯","تحديات خلصتها",N(chN)+" من "+N(CHAL.length)],[ "🤝","وقفت جنب",nTimes(((G&&G.helps)||{}).gave||0)],[ "🫱","وقفوا جنبك",(((G&&G.helps)||{}).took?nTimes(G.helps.took)+(G.lastStandBy?" ("+G.lastStandBy.split(" ")[0]+")":""):"لسه محدش")]]
+  +[[ "🍼","حياة كاملة خلصتها",N(lives)],[ "⭐","أفضل نتيجة",N(m.best||0)],[ "🏅","الإنجازات",N(achN)+" من "+N(achT)],[ "🎯","تحديات خلصتها",N(chN)+" من "+N(CHAL.length)],[ "🤝","وقفت جنب",nTimes(((G&&G.helps)||{}).gave||0)],[ "🫱","وقفوا جنبك",(((G&&G.helps)||{}).took?nTimes(G.helps.took)+(G.lastStandBy?" ("+G.lastStandBy.split(" ")[0]+")":""):"لسه محدش")]]
    .map(x=>`<div style="background:#ffffff0f;border-radius:12px;padding:9px 8px;text-align:center"><div style="font-size:22px">${x[0]}</div><div style="font-size:13px;opacity:.75">${x[1]}</div><div style="font-size:17px;font-weight:700;color:var(--ac)">${x[2]}</div></div>`).join("")
   +`</div></div>`;
  h+=`<div class="card"><b>🏁 النهايات (${N(seen)} من ${N(tot)})</b><div class="pill">جرّب توصل لكل نهاية، ${N(pct)}٪ مكتشفة</div>`
