@@ -1197,12 +1197,12 @@ function genCompareCard(){
  const p=ln[ln.length-1];const who=p.n||"الجيل السابق";
  const myM=Math.round((G.money||0)+(typeof invTotal==="function"?invTotal():0));
  const rows=[
-  ["💰 الفلوس",p.m!==undefined?fmt(p.m):"مش متسجل",fmt(myM),p.m!==undefined?Math.sign(myM-p.m):0],
-  ["🎂 العمر دلوقتي",p.a!==undefined?N(p.a)+" سنة":"مش متسجل",N(G.age)+" سنة",p.a!==undefined?Math.sign(G.age-p.a):0],
-  ["😊 السعادة",p.h!==undefined?N(p.h)+"٪":"مش متسجل",N(G.happy)+"٪",p.h!==undefined?Math.sign(G.happy-p.h):0]
+  ["💰 الفلوس",p.m!==undefined?fmt(p.m):"مش متسجل",fmt(myM),p.m!==undefined?Math.sign(myM-p.m):null],
+  ["🎂 العمر دلوقتي",p.a!==undefined?N(p.a)+" سنة":"مش متسجل",N(G.age)+" سنة",p.a!==undefined?Math.sign(G.age-p.a):null],
+  ["😊 السعادة",p.h!==undefined?N(p.h)+"٪":"مش متسجل",N(G.happy)+"٪",p.h!==undefined?Math.sign(G.happy-p.h):null]
  ];
  return `<div class="card"><b>🧬 مقارنة الأجيال</b><div class="pill">${who} ضدك</div>`
-  +rows.map(r=>`<div class="row"><div class="t">${r[0]}<small>${who}: ${r[1]} — إنت: ${r[2]}</small></div><div class="pill">${r[3]>0?"▲ أحسن":r[3]<0?"▼ أقل":"= زي"}</div></div>`).join("")
+  +rows.map(r=>`<div class="row"><div class="t">${r[0]}<small>${who}: ${r[1]} — إنت: ${r[2]}</small></div><div class="pill">${r[3]===null?"؟ مش متاح":r[3]>0?"▲ أحسن":r[3]<0?"▼ أقل":"= زي"}</div></div>`).join("")
   +`<div class="row"><div class="t">🏁 النهاية<small>${who}: ${p.e||"مش متسجل"}</small></div><div class="pill">الجيل ${N(p.g||1)}</div></div>`
   +`<div class="pill">نتيجتك ${N(score())}${p.s!==undefined?" — نتيجة "+who+": "+N(p.s):""}</div></div>`;
 }
