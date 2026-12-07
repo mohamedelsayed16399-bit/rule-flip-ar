@@ -192,7 +192,7 @@ function newLife(name,male,heir,ch){
  if(ch){const c=CHAL.find(x=>x.id===ch);if(c){G.ch=c.id;try{c.setup(G);}catch(e){}addLog("🎯 تحدي «"+c.n+"»: "+c.g,"big");}}
  if(bonus>0){G.money+=bonus;addLog("🕊️ ورثت من حياتك السابقة "+fmt(bonus)+" أمانة.","good");META_.legacy=0;saveMeta();}
  addLog('سماتك: '+G.traits.map(t=>TRAITS[t][0]+' '+TRAITS[t][1]).join('، '),'big');
- addLog(`وُلدت في ${G.city}، في ${G.famName}. ${G.male?"ولد":"بنت"} جديد اسمه ${name} 🍼`,"big");
+ addLog(`وُلدت في ${G.city}، في ${G.famName}. ${G.male?"ولد جديد اسمه":"بنت جديدة اسمها"} ${name} 🍼`,"big");
  addLog(`والدك ${G.rels[0].n} ووالدتك ${G.rels[1].n}${sib?` ولك ${sib} إخوات`:" وانت الوحيد"}.`);
  const f0=G.rels.find(r=>r.fr);if(f0)addLog(`👥 وفي نفس الحتة صاحبك ${f0.n} — ${f0.pers}.`);
  flush();render();save();
@@ -931,8 +931,8 @@ function endLife(){
  السعادة: ${G.happy}٪ — الفلوس: ${fmt(G.money)} — الأولاد: ${N(G.kids)}<br>
  بيعيش بعده: ${rels}</div>
  ${chCard}${goalsCard()}<div class="card" style="text-align:center"><div style="font-size:44px">${endingInfo().ic}</div><b>النهاية: ${endingInfo().t}</b><div class="pill">${endingInfo().d}</div></div>${posterHTML()}<canvas id="chart" width="720" height="240" style="width:100%;border-radius:12px;background:#1b1530;margin-top:8px"></canvas><div class="card" style="line-height:1.8">📖 ${storyText()}</div>${dailyResult()}<div class="card">⭐ نتيجة الحياة: <b>${N(sc)}</b> (أفضل نتيجة: ${N(META_.best)})<br>🕊️ ${lg?`هتورّث ${fmt(lg)} للحياة الجاية.`:"مفيش ميراث."}</div>
- ${reportCard()}<div class="card"><b>أهم محطات حياتك</b>${miles}</div><button class="ch" data-a="share">📤 شارك بطاقة حياتي</button><button class="ch" data-a="tl">🗺️ شارك خط حياتي (محطات الحياة)</button>${(G.gen||1)>1?`<button class="ch" data-a="dyn">🧬 شارك بطاقة السلالة</button>`:""}<button class="ch" data-a="copy">📋 انسخ ملخص حياتي كنص</button>${META_.heir?`<button class="ch" data-a="heir" style="background:linear-gradient(90deg,#4cd68a,#2e9e57);color:#06210f">🧬 كمّل بحياة ابنك/بنتك (الجيل ${N((META_.heir.gen||1)+1)})</button>`:""}<button class="ch" data-a="new">حياة جديدة ✨</button><button class="ch" data-a="book">📔 دفتر حياتي (قصة مقسّمة فصول)</button><button class="ch" data-a="log">اقرأ قصة حياتي</button>`;
- modal(_html,a=>{if(a==="copy"){const en=endingInfo();const tx=`🕊️ عِش حياتك\n${G.name} عاش ${N(G.age)} سنة في ${G.city}\nالنهاية: ${en.t}\nالفلوس: ${fmt(G.money)} | الأولاد: ${N(G.kids)} | السعادة: ${N(G.happy)}٪\n⭐ نتيجتي: ${N(score())}${G.ch?"\n🎯 تحدي: "+((CHAL.find(x=>x.id===G.ch)||{}).n||""):""}\nجرّب إنت: https://mohamedelsayed16399-bit.github.io/rule-flip-ar/life-sim/`;try{navigator.clipboard.writeText(tx).then(()=>toast("اتنسخ الملخص ✅"),()=>toast("مقدرتش أنسخ"));}catch(e){toast("مقدرتش أنسخ");}return;}if(a==="share"){shareCard();return;}if(a==="tl"){timelineCard();return;}if(a==="dyn"){dynastyCard();return;}if(a==="heir"){startHeir();return;}if(a==="book"){lifeBook();return;}if(a==="log"){modal(`<h2>📖 قصة حياتي</h2><div class="tx" style="line-height:1.9">${storyText()}</div><button class="ch" data-a="x">رجوع</button>`,()=>closeM());return;}if(a==="new"){closeM();startScreen();}else{closeM();render();$("#age").style.display="none";}});
+ ${reportCard()}<div class="card"><b>أهم محطات حياتك</b>${miles}</div><button class="ch" data-a="share">📤 شارك بطاقة حياتي</button><button class="ch" data-a="tl">🗺️ شارك خط حياتي (محطات الحياة)</button>${(G.gen||1)>1?`<button class="ch" data-a="dyn">🧬 شارك بطاقة السلالة</button>`:""}<button class="ch" data-a="copy">📋 انسخ ملخص حياتي كنص</button>${META_.heir?`<button class="ch" data-a="heir" style="background:linear-gradient(90deg,#4cd68a,#2e9e57);color:#06210f">🧬 كمّل بحياة ابنك/بنتك (الجيل ${N((META_.heir.gen||1)+1)})</button>`:""}<button class="ch" data-a="new">حياة جديدة ✨</button><button class="ch" data-a="book">📔 دفتر حياتي (قصة مقسّمة فصول)</button><button class="ch" data-a="album">📸 ألبوم حياتي (لحظاتك في صور)</button><button class="ch" data-a="log">اقرأ قصة حياتي</button>`;
+ modal(_html,a=>{if(a==="copy"){const en=endingInfo();const tx=`🕊️ عِش حياتك\n${G.name} عاش ${N(G.age)} سنة في ${G.city}\nالنهاية: ${en.t}\nالفلوس: ${fmt(G.money)} | الأولاد: ${N(G.kids)} | السعادة: ${N(G.happy)}٪\n⭐ نتيجتي: ${N(score())}${G.ch?"\n🎯 تحدي: "+((CHAL.find(x=>x.id===G.ch)||{}).n||""):""}\nجرّب إنت: https://mohamedelsayed16399-bit.github.io/rule-flip-ar/life-sim/`;try{navigator.clipboard.writeText(tx).then(()=>toast("اتنسخ الملخص ✅"),()=>toast("مقدرتش أنسخ"));}catch(e){toast("مقدرتش أنسخ");}return;}if(a==="share"){shareCard();return;}if(a==="tl"){timelineCard();return;}if(a==="dyn"){dynastyCard();return;}if(a==="heir"){startHeir();return;}if(a==="book"){lifeBook();return;}if(a==="album"){album();return;}if(a==="log"){modal(`<h2>📖 قصة حياتي</h2><div class="tx" style="line-height:1.9">${storyText()}</div><button class="ch" data-a="x">رجوع</button>`,()=>closeM());return;}if(a==="new"){closeM();startScreen();}else{closeM();render();$("#age").style.display="none";}});
  try{drawPoster();drawChart();}catch(e){}
 }
 
@@ -949,6 +949,20 @@ function bookText(){
  bookChapters().forEach(c=>{t+="\n"+c.ic+" "+c.n+":\n"+c.items.slice(0,5).map(i=>"• "+i.t+" ("+N(i.age)+" سنة)").join("\n")+"\n";});
  t+="\nعِش حياتك: https://mohamedelsayed16399-bit.github.io/rule-flip-ar/life-sim/";
  return t;
+}
+const ALB_IC=[[/اتولد|الميلاد/,"🍼"],[/اتجوز|خطوبة|فرح/,"💍"],[/جامعة|اتخرّج|كلية/,"🎓"],[/ثانوية|مدرسة|ابتدائي|إعدادي/,"🎒"],[/شغل|اتقبلت|مرتب|اترقيت|استقلت/,"💼"],[/بيت|شقة|فيلا|عربية/,"🏠"],[/سافر|السفر|الغربة|هجرة/,"✈️"],[/توفى|الوفاة|عزاء|مات عن|رحل عن/,"🕯️"],[/مرض|الدكتور|مستشفى|عملية|علاج/,"🩺"],[/فلوس|قرض|استثمار|مليون/,"💰"],[/صاحب|أصحاب|الشلة/,"🤝"],[/حج|عمرة|مسجد|قرآن/,"🕌"],[/مشروع|شركة|بزنس/,"🏢"],[/ابنك|بنتك|ولاد|مولود/,"👶"],[/جيش|تجنيد/,"🪖"],[/سجن|جريمة|محكمة/,"⛓️"]];
+function albIcon(t){const f=ALB_IC.find(x=>x[0].test(t));return f?f[1]:"✨";}
+function album(){
+ const items=[];
+ (G.log||[]).forEach(y=>y.items.forEach(it=>{if(it.c!=="big")return;const t=it.t.replace(/<[^>]+>/g,"");if(/ملخص العقد|^سماتك/.test(t))return;items.push({age:y.age,ic:albIcon(t),t});}));
+ if(!items.some(x=>/وُلدت|اتولد/.test(x.t)))items.push({age:0,ic:"🍼",t:`الميلاد — اتولدت في ${G.city||"مصر"} واسمك ${G.name}.`});
+ if(G.dead){const en=endingInfo();items.push({age:G.age,ic:en.ic,t:"النهاية: "+en.t+" — "+en.d,end:1});}
+ items.sort((a,b)=>a.age-b.age);
+ let h=`<h2>📸 ألبوم حياتي</h2><div class="tx">${G.name} · ${N(items.length)} لحظة محفوظة. اللحظات الكبيرة بس هي اللي بتتحفظ هنا.</div>`;
+ if(items.length<=1)h+=`<div class="card">لسه مفيش لحظات كبيرة. عيش سنين أكتر وخد قرارات.</div>`;
+ h+=items.map(x=>`<div class="card" style="padding:0;overflow:hidden;${x.end?"border:1px solid #ffc85766":""}"><div style="height:70px;background:linear-gradient(135deg,${x.end?"#5b3f9e,#ffc85755":"#3a2a70,#5b3f9e"});display:flex;align-items:center;justify-content:center;font-size:38px">${x.ic}</div><div style="padding:10px 12px"><div class="pill">عمر ${N(x.age)} سنة</div><div style="font-size:15px;line-height:1.65">${x.t}</div></div></div>`).join("");
+ h+=`<button class="ch" data-a="x">تمام</button>`;
+ modal(h,()=>closeM());
 }
 function lifeBook(){
  if(!G)return;
@@ -1158,7 +1172,7 @@ drawScene();
   h+=healthCard();
   h+=reportCard();h+=`<div class="card"><b>🧬 حياتك دي</b><div>${(G.traits||[]).map(t=>`<span class="tag">${TRAITS[t][0]} ${TRAITS[t][1]}</span>`).join('')}</div><div class="pill">الإيمان ${G.faith}٪ · الشهرة ${G.fame}٪ · سفر ${G.travel} مرات · سجل جنائي ${G.crimeRec}</div><div class="pill">عدد الحيوات: ${N(META_.lives)} · أفضل نتيجة ${N(META_.best)}</div></div><div class="card"><b>🏅 الإنجازات (${Object.keys(META_.ach).length}/${Object.keys(ACH).length})</b>`;
   Object.entries(ACH).forEach(([k,a])=>h+=`<div class="row ach ${META_.ach[k]?"got":""}"><div class="ic">${a[0]}</div><div class="t">${a[1]}<small>${a[2]}</small></div></div>`);
-  h+=`</div><button class="btn" id="mus2">${MUS?'🎵 الموسيقى شغالة':'🎵 الموسيقى مقفولة'}</button> <button class="btn" id="snd">${SND?'🔊 الصوت شغال':'🔇 الصوت مقفول'}</button> <button class="btn" id="fs">🔠 حجم الخط</button> <button class="btn" id="prof2">📊 ملف حياتك</button> <button class="btn" id="book">📔 دفتر حياتي</button> <button class="btn" id="help">❓ مساعدة وإحصائيات</button> <button class="btn" id="reset">🗑️ ابدأ حياة جديدة (هتفقد دي)</button>`;
+  h+=`</div><button class="btn" id="album">📸 ألبوم حياتي</button> <button class="btn" id="mus2">${MUS?'🎵 الموسيقى شغالة':'🎵 الموسيقى مقفولة'}</button> <button class="btn" id="snd">${SND?'🔊 الصوت شغال':'🔇 الصوت مقفول'}</button> <button class="btn" id="fs">🔠 حجم الخط</button> <button class="btn" id="prof2">📊 ملف حياتك</button> <button class="btn" id="book">📔 دفتر حياتي</button> <button class="btn" id="help">❓ مساعدة وإحصائيات</button> <button class="btn" id="reset">🗑️ ابدأ حياة جديدة (هتفقد دي)</button>`;
  }
  m.innerHTML=h;
  $("#age").style.display=G.dead?"none":"block";
@@ -1173,6 +1187,7 @@ $("#main").addEventListener("click",e=>{
  if(t.id==="fs"){const cur=Number(localStorage.getItem('life-fs')||16),nx=cur>=22?14:cur+2;localStorage.setItem('life-fs',nx);document.body.style.fontSize=nx+"px";toast("حجم الخط "+N(nx));}
  if(t.dataset.cond){const c=(G.conds||[]).find(x=>x.id===t.dataset.cond);if(!c)return;const d=condOf(c.id);const price=Math.round(d.cost*c.sev*1.6);if(G.money<price){toast("مش معاك تكلفة العلاج");return;}money(-price,"علاج "+d.n);c.sev--;if(c.sev<=0){G.conds=G.conds.filter(x=>x!==c);addLog("✅ خفيت من "+d.n+". الحمد لله.","good");stat("happy",8);}else{addLog("💊 بدأت علاج "+d.n+" وحالتك بتحسن.","good");}stat("health",6);flush();render();save();return;}
  if(t.dataset.ins){G.ins=t.dataset.ins==="1";addLog(G.ins?"🏥 عملت تأمين صحي. هيدفع نص العلاج.":"🚑 لغيت التأمين الصحي.","big");flush();render();save();return;}
+ if(t.id==="album"){album();return;}
  if(t.id==="prof2"){profileScreen();return;}
  if(t.id==="book"){lifeBook();}
  if(t.id==="help"){modal(`<h2>❓ إزاي تلعب</h2><div class="tx">• كل سنة بتعدّي بالضغط على زرار السن، وبتقابلك أحداث وقرارات.<br>• القرارات بتأثر على صحتك وفلوسك وعلاقاتك وسعادتك.<br>• فيه قصص بتمتد سنين (أرض العيلة، المشروع، الجواز، الغربة...).<br>• لما تموت، بتشوف نهايتك وبطاقة حياتك وتقدر تشاركها.<br>• ميراثك بيروح للحياة الجاية.<br>• 🌍 تحدي اليوم: نفس الحياة لكل الناس، حاول تحقق هدفه.<br>• 🎯 التحديات: ٦ تحديات بشروط وهدف، وكل تحدي بيحفظ أفضل نتيجة.<br>• 🎯 أهداف حياتك: ٣ أهداف بتتولد معاك، لو حققتهم بتاخد سعادة ونقاط أكتر.<br>• 📔 دفتر حياتي: قصة حياتك مقسّمة فصول من تاب الإنجازات أو آخر اللعبة.<br>• 🏦 البنك: لو مصاريفك زادت عن فلوسك بيبقى قرض بفايدة ١٢٪، وتقدر تسدد من تاب الممتلكات.</div><div class="card"><b>📊 إحصائياتك</b><div>الحيوات: ${N(META_.lives)}</div><div>أفضل نتيجة: ${N(META_.best)}</div><div>الإنجازات: ${N(Object.keys(META_.ach).length)} من ${N(Object.keys(ACH).length)}</div></div><button class="ch" data-a="x">تمام</button>`,a=>closeM());}
@@ -1345,6 +1360,6 @@ function sceneLoop(now){
  try{drawScene(now);}catch(e){}
 }
 function startScene(){if(sceneRaf!==null)return;try{sceneRaf=requestAnimationFrame(sceneLoop);}catch(e){}}
-window.__dbg={CHAL,startScene,pauseScene,applyJobFinal,miniInterview,challengeList,profileScreen,ENDINGS,lifeBook,bookChapters,setMusic,startMusic,stopMusic,get MUS(){return MUS;},get AC(){return AC;},get musTimer(){return musTimer;},sfx,get META(){return META_;},startScreen,drawScene,EV,endLife,startDaily,get G(){return G;},ageUp,newLife,share:shareCard};
+window.__dbg={CHAL,startScene,pauseScene,album,applyJobFinal,miniInterview,challengeList,profileScreen,ENDINGS,lifeBook,bookChapters,setMusic,startMusic,stopMusic,get MUS(){return MUS;},get AC(){return AC;},get musTimer(){return musTimer;},sfx,get META(){return META_;},startScreen,drawScene,EV,endLife,startDaily,get G(){return G;},ageUp,newLife,share:shareCard};
 init();
 </script></body></html>
