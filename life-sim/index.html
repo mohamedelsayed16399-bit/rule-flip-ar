@@ -998,7 +998,7 @@ function endLife(){
  flush();
  META_.lives++;META_.best=Math.max(META_.best,score());try{META_.hall=META_.hall||[];META_.hall.push({n:G.name,a:G.age,s:score(),e:endingInfo().t,i:endingInfo().ic});META_.hall.sort((x,y)=>y.s-x.s);META_.hall=META_.hall.slice(0,5);}catch(e){}
  if(G.age>=90)ach("old");if(G.age>=100)ach("cent");if(G.happy>=70)ach("pass");
- const lg=legacy();META_.legacy=lg;try{const en0=endingInfo();const ln=(G.lineage||[]).concat([{n:G.name,a:G.age,e:en0.t,i:en0.ic,g:G.gen||1}]);META_.lineage=ln.slice(-8);if(G.kids>=1&&G.rels.some(r=>r.kid&&r.alive)){const sp=G.rels.find(r=>r.id==="spouse");META_.heir={name:G.name,male:G.male,surname:G.surname,gen:G.gen||1,nw:G.money+(typeof invTotal==='function'?invTotal():0),traits:G.traits,spouse:sp?sp.n:"",lineage:META_.lineage};}else META_.heir=null;}catch(e){}saveMeta();
+ const lg=legacy();META_.legacy=lg;try{const en0=endingInfo();const ln=(G.lineage||[]).concat([{n:G.name,a:G.age,e:en0.t,i:en0.ic,g:G.gen||1,m:Math.round(G.money+(typeof invTotal==='function'?invTotal():0)),h:G.happy,s:score()}]);META_.lineage=ln.slice(-8);if(G.kids>=1&&G.rels.some(r=>r.kid&&r.alive)){const sp=G.rels.find(r=>r.id==="spouse");META_.heir={name:G.name,male:G.male,surname:G.surname,gen:G.gen||1,nw:G.money+(typeof invTotal==='function'?invTotal():0),traits:G.traits,spouse:sp?sp.n:"",lineage:META_.lineage};}else META_.heir=null;}catch(e){}saveMeta();
  localStorage.removeItem(SAVE);
  const sc=score();
  try{META_.endings=META_.endings||{};const _en=endingInfo();META_.endings[_en.t]=(META_.endings[_en.t]||0)+1;saveMeta();}catch(e){}
@@ -1191,6 +1191,21 @@ $("#age").addEventListener("click",()=>{if(!G||G.dead||$("#modal").classList.con
 $("#mb").addEventListener("click",()=>beep(660,.04));
 function bar(l,v,c){const w=Math.max(0,Math.min(100,Math.round(v)));return `<div class="st">${l} <b>${N(w)}</b><div class="bar"><i style="width:${w}%;background:${c}"></i></div></div>`;}
 const FOC=[['none','⚖️ عادي'],['study','📚 مذاكرة'],['work','💼 شغل'],['health','💪 صحة'],['social','🤝 ناس'],['fun','🎉 رفاهية']];
+function genCompareCard(){
+ if(!G||!G.gen||G.gen<2)return "";
+ const ln=(META_.lineage||[]);if(!ln.length)return "";
+ const p=ln[ln.length-1];const who=p.n||"الجيل السابق";
+ const myM=Math.round((G.money||0)+(typeof invTotal==="function"?invTotal():0));
+ const rows=[
+  ["💰 الفلوس",p.m!==undefined?fmt(p.m):"مش متسجل",fmt(myM),p.m!==undefined?Math.sign(myM-p.m):0],
+  ["🎂 العمر دلوقتي",p.a!==undefined?N(p.a)+" سنة":"مش متسجل",N(G.age)+" سنة",p.a!==undefined?Math.sign(G.age-p.a):0],
+  ["😊 السعادة",p.h!==undefined?N(p.h)+"٪":"مش متسجل",N(G.happy)+"٪",p.h!==undefined?Math.sign(G.happy-p.h):0]
+ ];
+ return `<div class="card"><b>🧬 مقارنة الأجيال</b><div class="pill">${who} ضدك</div>`
+  +rows.map(r=>`<div class="row"><div class="t">${r[0]}<small>${who}: ${r[1]} — إنت: ${r[2]}</small></div><div class="pill">${r[3]>0?"▲ أحسن":r[3]<0?"▼ أقل":"= زي"}</div></div>`).join("")
+  +`<div class="row"><div class="t">🏁 النهاية<small>${who}: ${p.e||"مش متسجل"}</small></div><div class="pill">الجيل ${N(p.g||1)}</div></div>`
+  +`<div class="pill">نتيجتك ${N(score())}${p.s!==undefined?" — نتيجة "+who+": "+N(p.s):""}</div></div>`;
+}
 function radarCard(){if(G.dead)return"";const ks=[["صحة",G.health],["سعادة",G.happy],["ذكاء",G.smarts],["جمال",G.looks],["علاقات",G.social],["هدوء",100-G.stress]];const cx=90,cy=80,R0=58;let pts=[],ax="",lb="";ks.forEach((k,i)=>{const an=-Math.PI/2+i*2*Math.PI/6;const v=Math.max(0,Math.min(100,k[1]))/100;pts.push((cx+Math.cos(an)*R0*v).toFixed(1)+","+(cy+Math.sin(an)*R0*v).toFixed(1));ax+=`<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(an)*R0).toFixed(1)}" y2="${(cy+Math.sin(an)*R0).toFixed(1)}" stroke="#ffffff22"/>`;lb+=`<text x="${(cx+Math.cos(an)*(R0+14)).toFixed(1)}" y="${(cy+Math.sin(an)*(R0+14)+3).toFixed(1)}" fill="#cfd6ff" font-size="10" text-anchor="middle">${k[0]}</text>`;});const rings=[.33,.66,1].map(f=>`<circle cx="${cx}" cy="${cy}" r="${R0*f}" fill="none" stroke="#ffffff1a"/>`).join("");const avg=Math.round(ks.reduce((a,k)=>a+k[1],0)/6);const lv=avg>=75?"حياة مستقرة وجميلة":avg>=55?"ماشي الحال":avg>=40?"محتاج تهتم بنفسك":"الأمور صعبة";return `<div class="card"><b>📊 حالتك دلوقتي</b><div style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 180 160" width="170" height="150">${rings}${ax}<polygon points="${pts.join(" ")}" fill="#4ea8ff55" stroke="#4ea8ff" stroke-width="2"/>${lb}</svg><div style="flex:1;text-align:center"><div style="font-size:30px;font-weight:700">${N(avg)}</div><small>متوسط حالتك</small><div style="margin-top:6px">${lv}</div>${G.hobby?`<div style="margin-top:6px"><small>هوايتك: ${G.hobby}</small></div>`:""}</div></div>${lifeBar()}${spark()}</div>`;}
 function spark(){const h=(G.hist||[]);if(h.length<3)return"";const W=300,H=46;const mv=h.map(x=>x.m),mn=Math.min(...mv,0),mxv=Math.max(...mv,1);const pt=(k,i)=>((i/(h.length-1))*W).toFixed(1)+","+(H-4-((k-mn)/(mxv-mn||1))*(H-8)).toFixed(1);const w=h.map((x,i)=>pt(x.m,i)).join(" "),hp=h.map((x,i)=>((i/(h.length-1))*W).toFixed(1)+","+(H-4-(x.h/100)*(H-8)).toFixed(1)).join(" ");return `<div style="margin-top:8px"><small>📈 الفلوس (أخضر) والسعادة (أصفر) عبر السنين</small><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><polyline points="${w}" fill="none" stroke="#4cd68a" stroke-width="2"/><polyline points="${hp}" fill="none" stroke="#ffc857" stroke-width="2"/></svg></div>`;}
 function lifeBar(){const mx=90,pc=Math.min(100,G.age/mx*100);const st=[[0,"👶"],[6,"🧒"],[13,"🧑"],[30,"💼"],[60,"👴"]];const ac=Object.keys(META_.ach||{}).length,at=Object.keys(ACH).length;return `<div style="margin-top:8px"><div style="position:relative;height:10px;background:#ffffff1f;border-radius:6px;overflow:hidden"><div style="width:${pc}%;height:100%;background:linear-gradient(90deg,#4cd68a,#ffc857,#ff9d6b)"></div></div><div style="position:relative;height:20px;margin-top:2px">${st.map(x=>`<span style="position:absolute;right:${x[0]/mx*100}%;font-size:13px;transform:translateX(50%)">${x[1]}</span>`).join("")}</div><small>رحلة عمرك: ${N(G.age)} من ${ageTxt(mx)}، 🏅 إنجازات ${N(ac)}/${N(at)}</small></div>`;}
@@ -1212,7 +1227,8 @@ drawScene();
  if(tab==="life"){
   if(G.goals&&G.goals.length){h+=`<div class="card"><b>🎯 أهداف حياتك (${N(goalsDone())}/${N(G.goals.length)})</b>`+G.goals.map(id=>{const d=goalDef(id);if(!d)return "";const done=G.goalsDone&&G.goalsDone[id];let pr="";if(!done&&d.prog){try{pr=d.prog(G);}catch(e){}}const sb=done?"اتحقق":(pr?"وصلت لـ: "+pr:"");return `<div class="row"><div class="ic">${done?"✅":d.ic}</div><div class="t">${d.t}${sb?`<small>${sb}</small>`:""}</div></div>`;}).join("")+`</div>`;}
   if(G.ch){const c=CHAL.find(x=>x.id===G.ch);if(c)h+=`<div class="card" style="border-inline-start:4px solid var(--ac)"><b>${c.ic} تحدي «${c.n}»</b><div class="pill">🎯 ${c.g}</div></div>`;}
-  h+=radarCard();
+  h+=genCompareCard();
+ h+=radarCard();
   h+='<div id="log">';
   for(const y of G.log.slice().reverse()){h+=`<div class="y">عمر ${N(y.age)} ${y.age===0?"(الميلاد)":""}</div>`;y.items.forEach(i=>h+=`<p class="${i.c}">${i.t}</p>`);}
   h+="</div>";
