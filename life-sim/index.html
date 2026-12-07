@@ -48,6 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .tld{position:absolute;inset-inline-start:-14px;top:12px;width:8px;height:8px;border-radius:50%;background:#ffc857;box-shadow:0 0 0 2px #ffc85733}
 .tla{flex:0 0 auto;min-width:52px;font-size:12px;color:#ffc857;font-weight:700}
 .tlt{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.tli-i{width:16px;height:16px;flex:0 0 auto;stroke:#ffc857;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-inline-end:5px;vertical-align:-2px}
 .btn{background:var(--card2);padding:9px 13px;border-radius:10px;margin:3px}.btn:active{background:#4a3c80}.btn.p{background:var(--ac);color:#2a1a00;font-weight:700}.btn[disabled]{opacity:.4}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid .btn{margin:0;text-align:center}
@@ -1459,9 +1460,34 @@ function profileScreen(){
 function startHeir(){const h=META_.heir;if(!h)return;closeM();const m=R()<.5;META_.heir=null;saveMeta();newLife(m?mname():fname(),m,h);}
 const ANC_P=[["ثروتك","ثروته"],["سعادتك","سعادته"],["صحتك","صحته"],["فلوسك","فلوسه"],["أولادك","أولاده"],["مرتبك","مرتبه"],["عملت","عمل"],["حققت","حقّق"],["حياتك","حياته"],["حذرت","حذر"],["اتخطبت","اتخطب"],["قررت","قرر"],["اتخرجت","اتخرج"],["خلّصت","خلّص"],["طلعت","طلع"],["سكنت","سكن"],["اتقاعدت","اتقاعد"],["وبدأت","وبدأ"],["وبقيت","وبقى"],["تبني","يبني"],["نفسك","نفسه"],["تحس","يحس"],["بتشتاق","بيشتاق"],["تستريح","يستريح"],["تعبت","تعب"],["قدرت","قدر"],["وصلت","وصل"],["عرفت","عرف"],["اتولدت","اتولد"],["وُلدت","وُلد"],["ولدت","ولد"],["دخلت","دخل"],["نجحت","نجح"],["اتجوزت","اتجوز"],["جوزت","جوّز"],["خلفت","خلف"],["بدأت","بدأ"],["اتقبلت","اتقبل"],["اترفضت","اترفض"],["اترقيت","اترقى"],["استقريت","استقر"],["سافرت","سافر"],["اتغربت","اتغرب"],["رجعت","رجع"],["كسبت","كسب"],["خسرت","خسر"],["بقيت","بقى"],["خلصت","خلّص"],["دفعت","دفع"],["سددت","سدّد"],["اشتريت","اشترى"],["بعت","باع"],["حجزت","حجز"],["فتحت","فتح"],["قفلت","قفل"],["كتبت","كتب"],["سجلت","سجل"],["لبست","لبس"],["أطعمت","أطعم"],["ودّعت","ودّع"],["غيرت","غيّر"],["اتخطيت","اتخطى"],["اتكرمت","اتكرم"],["تنازلت","تنازل"],["سامحت","سامح"],["أديت","أدى"],["اتعلمت","اتعلم"],["اتبنيت","اتبنى"],["اعتذرت","اعتذر"],["قنعت","قنع"],["زرته","زاره"],["ابنك","ابنه"],["رحلتك","رحلته"],["مذكراتك","مذكراته"],["أخوك","أخوه"],["اتصالك","اتصاله"],["هوايتك","هوايته"],["تلميذك","تلميذه"],["معاشك","معاشه"],["كتابك","كتابه"],["جوازكم","جوازه"],["بيتك","بيته"],["شغلك","شغله"],["ليك","ليه"],["عليك","عليه"],["معاك","معه"],["إيدك","إيده"],["دخلك","دخله"],["أنت","هو"],["إنت","هو"]];
 function anc3(s){let t=String(s==null?"":s);ANC_P.forEach(function(pr){t=t.replace(new RegExp("(^|[^\\u0600-\\u06FF])(و?)"+pr[0]+"(?![\\u0600-\\u06FF])","g"),function(x,p1,p2){return p1+p2+pr[1];});});return t;}
+const TLIC={
+ school:'<path d="M4 4h9a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M16 4h4v16h-4"/>',
+ cert:'<circle cx="12" cy="9" r="5"/><path d="M9 14l-2 7 5-3 5 3-2-7"/>',
+ uni:'<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-5h6v5"/>',
+ work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+ marry:'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/>',
+ kids:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 15c3 0 6 2 6 5"/>',
+ army:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+ retire:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ death:'<path d="M4 20c0-8 6-14 16-16 0 10-6 16-16 16z"/><path d="M4 20L14 10"/>',
+ dot:'<circle cx="12" cy="12" r="3"/>'
+};
+function tlKind(t){const s=String(t||"");
+ if(/معاش|اتقاعد|تقاعد/.test(s))return "retire";
+ if(/توفى|مات|وفاة/.test(s))return "death";
+ if(/جيش|تجنيد|عسكر/.test(s))return "army";
+ if(/اتجوز|جواز|خطوب|اتخطب|فرح/.test(s))return "marry";
+ if(/خلف|طفل|ابن|بنت|مولود|أولاد/.test(s))return "kids";
+ if(/جامع|كلية|اتخرج|تخرج|ماجستير|دكتوراه/.test(s))return "uni";
+ if(/ثانوي|شهاد|نتيجة/.test(s))return "cert";
+ if(/ابتدائ|إعدادي|مدرس/.test(s))return "school";
+ if(/شغل|وظيف|اتقبل|مرتب|اترق|مشروع|شركة|استقل/.test(s))return "work";
+ return "dot";}
+function tlClean(t){return String(t||"").replace(/[^\u0600-\u06FFA-Za-z0-9\u0660-\u0669\s.,،:!؟٪\-()«»]/g,"").replace(/\s+/g," ").trim();}
+function tlRow(a,t,k){return `<div class="tli"><span class="tld"></span><span class="tla">${ageTxt(a)}</span><span class="tlt"><svg class="tli-i" viewBox="0 0 24 24" aria-hidden="true">${TLIC[k]||TLIC.dot}</svg>${t}</span></div>`;}
 function ancTL(l){const p=(l||[])[l.length-1];if(!p)return"";const tl=p.tl||[];const who=p.n||"الجيل السابق";
  if(!tl.length)return `<div class="pill" style="margin-top:6px">🗺️ محطات حياة ${who} مش متسجلة — بتتسجل من الجيل ده ورايح</div>`;
- return `<div style="margin-top:10px"><b>🗺️ حياة ${who} — ${N(tl.length)} ${tl.length===1?"محطة":"محطات"}</b><div class="tlx">`+tl.map(x=>`<div class="tli"><span class="tld"></span><span class="tla">${ageTxt(x.a)}</span><span class="tlt">${x.t}</span></div>`).join("")+`<div class="tli"><span class="tld" style="background:#8f86b8"></span><span class="tla">${ageTxt(p.a)}</span><span class="tlt">🕊️ توفى عن عمر ${ageTxt(p.a)}</span></div>`+`</div></div>`;}
+ return `<div style="margin-top:10px"><b>🗺️ حياة ${who} — ${N(tl.length)} ${tl.length===1?"محطة":"محطات"}</b><div class="tlx">`+tl.map(x=>tlRow(x.a,tlClean(x.t),tlKind(x.t))).join("")+tlRow(p.a,"توفى عن عمر "+ageTxt(p.a),"death")+`</div></div>`;}
 function lineageCard(){const l=(META_.lineage||[]);if(!G||!G.gen||l.length<1)return"";const all=(G.lineage||[]);return `<div class="card"><b>🧬 سلالة العيلة (الجيل ${N(G.gen)})</b>${G.willFrom&&willDef(G.willFrom)?`<div class="pill">📜 وصية أهلك: ${willDef(G.willFrom).ic} ${willDef(G.willFrom).n}</div>`:""}${all.map(x=>`<div class="row"><div class="ic">${x.i||"🕊️"}</div><div class="t">${x.n}<small>الجيل ${N(x.g||1)}، عاش ${ageTxt(x.a)}، ${x.e}</small></div></div>`).join("")}${ancTL(l)}<button class="btn" onclick="dynastyCard()">🧬 بطاقة السلالة (صورة للمشاركة)</button></div>`;}
 function startScreen(){
  rng=Math.random;
