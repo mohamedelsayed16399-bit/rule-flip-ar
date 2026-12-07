@@ -200,7 +200,7 @@ function newLife(name,male,heir,ch){
  G.rels.push({id:"mom",t:"أم",n:fname()+" "+G.surname,ic:"👩",bond:ri(60,95),age:ri(22,38),alive:true});
  G.goals=pickGoals(3);G.goalsDone={};
  const nf=ri(1,2);for(let i=0;i<nf;i++){const m=R()<.5;G.rels.push({id:"fr"+i,t:"صاحبك",n:freshName(m),ic:m?"🧑":"👧",bond:ri(55,85),age:ri(0,2),alive:true,fr:true,pers:pick(["وفي","مشاغب","طموح","هادي","ابن ناس"])});}
- const sib=ri(0,3);for(let i=0;i<sib;i++){const m=R()<.5;G.rels.push({id:"sib"+i,t:m?"أخ":"أخت",n:(m?mname():fname())+" "+G.surname,ic:m?"👦":"👧",bond:ri(30,85),age:ri(0,10),alive:true,sib:true});}
+ const sib=ri(0,3);for(let i=0;i<sib;i++){const m=R()<.5;G.rels.push({id:"sib"+i,t:m?"أخ":"أخت",n:freshName(m),ic:m?"👦":"👧",bond:ri(30,85),age:ri(0,10),alive:true,sib:true});}
  if(heir){try{G.gen=(heir.gen||1)+1;G.lineage=(heir.lineage||[]).slice();G.surname=heir.surname;const nw=heir.nw||0;const t=nw>=2000000?["أسرة ثرية",250000,3]:nw>=400000?["أسرة ميسورة",80000,2]:nw>=80000?["أسرة متوسطة",20000,1]:nw>=0?["أسرة بسيطة",3000,0]:["أسرة بسيطة",0,0];G.famName=t[0];G.famMoney=t[1];G.wealthLvl=t[2];const pr=heir.male?G.rels.find(r=>r.id==="dad"):G.rels.find(r=>r.id==="mom"),oth=heir.male?G.rels.find(r=>r.id==="mom"):G.rels.find(r=>r.id==="dad");pr.n=heir.name+" "+heir.surname;pr.age=ri(26,40);pr.heirParent=1;if(heir.spouse)oth.n=heir.spouse;oth.age=ri(24,38);if(heir.traits&&heir.traits.length){const it=heir.traits[ri(0,heir.traits.length-1)];if(!G.traits.includes(it))G.traits[0]=it;}G.heirOf=heir.name;addLog("🧬 أنت الجيل "+N(G.gen)+" من العيلة. "+(heir.male?"أبوك":"أمك")+" "+heir.name+" ورّثك اسم العيلة"+(heir.traits&&heir.traits.length?" وجزء من طباعه":"")+".","big");ach("gen2");if(G.gen>=3)ach("gen3");}catch(e){}}
  if(ch){const c=CHAL.find(x=>x.id===ch);if(c){G.ch=c.id;try{c.setup(G);}catch(e){}addLog("🎯 تحدي «"+c.n+"»: "+c.g,"big");}}
  if(bonus>0){G.money+=bonus;addLog("🕊️ ورثت من حياتك السابقة "+fmt(bonus)+" أمانة.","good");META_.legacy=0;saveMeta();}
@@ -254,7 +254,7 @@ function favRec(n,k,amt){if(!G)return;G.favors=G.favors||[];G.favors.push({a:G.a
 function favKind(k){return ({oper:"عملية",part:"مساعدة",loan:"سلفة",back:"ردّ الجميل",visit:"زيارة"})[k]||"مساعدة";}
 function favModal(){const L=(G.favors||[]).slice().reverse();
  let h=`<h2>📜 سجل المواقف</h2><div class="tx">${L.length?nFav(L.length):"لسه مفيش مواقف مسجّلة"}</div>`;
- L.forEach(f=>{h+=`<div class="row"><div class="ic">${f.k==="back"?"✅":"🤝"}</div><div class="t">${f.n||"حد" }<small>${ageTxt(f.a)}، ${favKind(f.k)}${f.amt?`، ${fmt(f.amt)}`:""}</small></div></div>`;});
+ L.forEach(f=>{h+=`<div class="row"><div class="ic">${f.k==="back"?"✅":"🤝"}</div><div class="t">${f.n||"حد" }<small>لما كنت ${ageTxt(f.a)}، ${favKind(f.k)}${f.amt?`، ${fmt(f.amt)}`:""}</small></div></div>`;});
  h+=`<button class="ch" data-a="close">رجوع</button>`;
  modal(h,a=>{if(a==="close")closeM();});}
 function owedTotal(){return (G.rels||[]).reduce((a,r)=>a+(r.owe||0),0);}
@@ -314,7 +314,7 @@ E({id:"quran",a:7,b:13,w:5,t:"باباك عايزك تحفظ جزء من الق�
 E({id:"football",a:8,b:16,w:5,t:"الأولاد بيلعبوا كورة في الشارع.",c:[{t:"لعبت معاهم ⚽",f(){stat("health",3);stat("social",4);if(R()<.15){addLog("اتعورت في رجلك.","bad");stat("health",-8);}}},{t:"فضلت أذاكر",f(){stat("smarts",3);}},{t:"قعدت على الموبايل",f(){stat("happy",3);stat("health",-2);}}]});
 E({id:"bully",a:9,b:16,w:5,t:"في واحد في المدرسة بيضايقك كل يوم.",c:[{t:"واجهته",f(){if(R()<.5){addLog("وقف عند حده وبقيتوا أصحاب!","good");stat("social",5);}else{addLog("اتضربت.","bad");stat("health",-6);}}},{t:"قلت لباباك",f(){rel("dad").bond=cl(rel("dad").bond+4);stat("stress",-4);}},{t:"استحملت",f(){stat("stress",10);stat("happy",-6);}}]});
 E({id:"tablet",a:9,b:15,w:4,t:"أهلك سألوك: عايز إيه هدية النجاح؟",c:[{t:"موبايل جديد 📱",f(){stat("happy",6);G.assets.push({n:"موبايل",ic:"📱",v:3000});}},{t:"كتب ورحلة",f(){stat("smarts",4);}},{t:"بلاي ستيشن 🎮",f(){stat("happy",8);stat("health",-2);G.assets.push({n:"بلاي ستيشن",ic:"🎮",v:8000});}}]});
-E({id:"crush",a:12,b:17,w:7,ok:()=>!G.flags.crushed,t:"حسّيت إنك معجب بحد في الدروس.",c:[{t:"صارحته/ـها",f(){G.flags.crushed=1;if(R()<.35+G.looks/250){addLog("بادلك نفس الشعور 💖","good");stat("happy",10);G.rels.push({id:"crush",t:"صديق/ة مقرّب",n:(G.male?fname():mname())+" "+pick(SUR),ic:"💗",bond:60,age:G.age,alive:true});}else{addLog("اتحرجت جامد 😳","bad");stat("happy",-9);}}},{t:"كتمتها",f(){G.flags.crushed=1;stat("stress",5);}}]});
+E({id:"crush",a:12,b:17,w:7,ok:()=>!G.flags.crushed,t:"حسّيت إنك معجب بحد في الدروس.",c:[{t:"صارحته/ـها",f(){G.flags.crushed=1;if(R()<.35+G.looks/250){addLog("بادلك نفس الشعور 💖","good");stat("happy",10);G.rels.push({id:"crush",t:"صديق/ة مقرّب",n:freshName(!G.male),ic:"💗",bond:60,age:G.age,alive:true});}else{addLog("اتحرجت جامد 😳","bad");stat("happy",-9);}}},{t:"كتمتها",f(){G.flags.crushed=1;stat("stress",5);}}]});
 E({id:"thanaweya",a:17,b:17,w:99,t:"سنة الثانوية العامة! كل البيت واقف على رجله. هتعمل إيه؟",c:[
  {t:"أذاكر ليل ونهار 📚",s:"ضغط عالي",f(){const sc=cl(G.smarts*.5+50+ri(-5,12));G.gpa=sc;stat("stress",25);stat("health",-6);G.flags.tw="hard";}},
  {t:"أذاكر بنظام وأرتاح",s:"متوازن",f(){const sc=cl(G.smarts*.45+42+ri(-6,10));G.gpa=sc;stat("stress",10);G.flags.tw="mid";}},
@@ -1193,7 +1193,7 @@ drawScene();
     if(_gave.length)h+=`<div class="pill">🤝 ساعدت: ${_gave.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_gave.length>3?" +"+N(_gave.length-3):""}</div>`;
     if(_back.length)h+=`<div class="pill">✅ ردّوا الجميل: ${_back.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_back.length>3?" +"+N(_back.length-3):""}</div>`;}
    {const _fv=(G.favors||[]).slice(-2).reverse();
-    if(_fv.length)h+=`<div class="pill">آخر موقف: ${_fv.map(f=>(f.n||"حد").split(" ")[0]+" ("+ageTxt(f.a)+")").join("، ")}</div>`;
+    if(_fv.length)h+=`<div class="pill">آخر موقف: ${_fv.map(f=>(f.n||"حد").split(" ")[0]+" (لما كنت "+ageTxt(f.a)+")").join("، ")}</div>`;
     h+=`<button class="btn" data-fav="1">📜 سجل المواقف (${N((G.favors||[]).length)})</button>`;}
    h+="</div>";}
   h+=lineageCard();
