@@ -182,7 +182,7 @@ function sfx(kind){
  if(kind==="die"){tone(110,1.2,"sine",.06,.1);tone(73,1.4,"sine",.05,.25);}
  if(kind==="coin")tone(1320,.1,"triangle",.035,.06);
 }
-function toast(t){beep(880,.12);const e=$("#toast");const hd=$("#top");e.style.top=Math.round((hd?hd.getBoundingClientRect().bottom:60)+6)+"px";e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2200);}
+function toast(t){beep(880,.12);const _md=$("#modal");if(_md&&_md.classList.contains("on")){toast.q=t;return;}const e=$("#toast");const hd=$("#top");e.style.top=Math.round((hd?hd.getBoundingClientRect().bottom:60)+6)+"px";e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2200);}
 
 /* ---------- الحياة ---------- */
 const STAGES=[[0,"رضيع","👶"],[3,"طفل","🧒"],[6,"تلميذ","🎒"],[13,"مراهق","🧑"],[18,"شاب","🧑‍🎓"],[30,"بالغ","🧔"],[50,"كبير","👨‍🦳"],[65,"مسن","👴"]];
@@ -1170,7 +1170,7 @@ E({id:"n_memory2",a:68,b:95,w:1.6,t:"قاعد لوحدك وبتفتكر أيام
 /* ---------- الواجهة ---------- */
 let mcb=null;
 function modal(html,cb){$("#mb").innerHTML=html;$("#modal").classList.add("on");mcb=cb;$("#mb").scrollTop=0;}
-function closeM(){$("#modal").classList.remove("on");mcb=null;}
+function closeM(){$("#modal").classList.remove("on");mcb=null;if(toast.q){const _q=toast.q;toast.q=null;setTimeout(()=>{if(!$("#modal").classList.contains("on"))toast(_q);},90);}}
 $("#mb").addEventListener("click",e=>{const d=e.target.closest("[data-d]");if(d){DIFF=d.dataset.d;localStorage.setItem("life-diff",DIFF);document.querySelectorAll("#mb [data-d]").forEach(b=>b.classList.toggle("p",b.dataset.d===DIFF));return;}const b=e.target.closest("[data-a]");if(!b||!mcb)return;const cb=mcb;if(b.disabled||b.getAttribute("disabled")!==null)return;cb(b.dataset.a);});
 let tab="life";
 const TABS=[["life","📜","الحياة"],["act","⚡","أنشطة"],["rel","👪","العلاقات"],["work","💼","شغل ودراسة","شغل"],["own","🏠","ممتلكات"],["me","🏅","إنجازات"]];
