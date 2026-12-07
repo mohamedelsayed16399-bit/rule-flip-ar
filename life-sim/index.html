@@ -61,11 +61,14 @@ const $=s=>document.querySelector(s);
 let rng=Math.random;const R=()=>rng(), ri=(a,b)=>Math.floor(R()*(b-a+1))+a, pick=a=>a[Math.floor(R()*a.length)];
 const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,Math.round(v)));
 const num=n=>{const v=Number(n);return isFinite(v)?v:0;};
-const fmt=n=>{const v=num(n);return (v<0?"-":"")+Math.abs(Math.round(v)).toLocaleString("ar-EG")+" ج";};
-const N=n=>Math.round(num(n)).toLocaleString("ar-EG");
+const ARD="٠١٢٣٤٥٦٧٨٩";
+const grpAr=n=>{const v=Math.round(num(n));return (v<0?"-":"")+String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g,",").replace(/\d/g,d=>ARD[+d]);};
+const fmt=n=>grpAr(n)+" ج";
+const N=n=>grpAr(n);
 const ARpl=(n,f)=>{n=Math.abs(Math.round(+n||0));return n===1?f[0]:n===2?f[1]:(n>=3&&n<=10?f[2]:f[3]);};
 const nTimes=n=>{const v=Math.abs(Math.round(+n||0));if(v===1)return "مرة واحدة";if(v===2)return "مرتين";return N(v)+" "+ARpl(v,["مرة","مرتين","مرات","مرة"]);};
 const ageTxt=a=>{const v=Math.abs(Math.round(+a||0));if(v===1)return "سنة واحدة";if(v===2)return "سنتين";return N(v)+" "+ARpl(v,["سنة","سنتين","سنين","سنة"]);};
+const frLabel=r=>{const d=Math.max(0,Math.round((G.age||0)-(r.since||0)));return d<1?(r.t||"صاحبك")+" من وأنا مولود":(r.t||"صاحبك")+" من "+ageTxt(d);};
 const nKids=n=>{const v=Math.abs(Math.round(+n||0));if(v===1)return "ولد واحد";if(v===2)return "ولدين";return N(v)+" "+ARpl(v,["ولد","ولدين","أولاد","ولد"]);};
 const nFav=n=>{const v=Math.abs(Math.round(+n||0));if(v===1)return "موقف واحد مسجّل";if(v===2)return "موقفين مسجّلين";if(v>=3&&v<=10)return N(v)+" مواقف مسجّلة";return N(v)+" موقف مسجّل";};
 const MN=["أحمد","محمد","محمود","مصطفى","عمر","يوسف","علي","كريم","حسن","إبراهيم","طارق","خالد","ياسين","هاني","سامح","أيمن","شريف","وليد"];
@@ -199,7 +202,7 @@ function newLife(name,male,heir,ch){
  G.rels.push({id:"dad",t:"أب",n:mname()+" "+G.surname,ic:"👨",bond:ri(50,90),age:ri(24,40),alive:true});
  G.rels.push({id:"mom",t:"أم",n:fname()+" "+G.surname,ic:"👩",bond:ri(60,95),age:ri(22,38),alive:true});
  G.goals=pickGoals(3);G.goalsDone={};
- const nf=ri(1,2);for(let i=0;i<nf;i++){const m=R()<.5;G.rels.push({id:"fr"+i,t:"صاحبك",n:freshName(m),ic:m?"🧑":"👧",bond:ri(55,85),age:ri(0,2),alive:true,fr:true,pers:pick(["وفي","مشاغب","طموح","هادي","ابن ناس"])});}
+ const nf=ri(1,2);for(let i=0;i<nf;i++){const m=R()<.5;G.rels.push({id:"fr"+i,t:"صاحبك",n:freshName(m),ic:m?"🧑":"👧",bond:ri(55,85),age:ri(0,2),since:0,alive:true,fr:true,pers:pick(["وفي","مشاغب","طموح","هادي","ابن ناس"])});}
  const sib=ri(0,3);for(let i=0;i<sib;i++){const m=R()<.5;G.rels.push({id:"sib"+i,t:m?"أخ":"أخت",n:freshName(m),ic:m?"👦":"👧",bond:ri(30,85),age:ri(0,10),alive:true,sib:true});}
  if(heir){try{G.gen=(heir.gen||1)+1;G.lineage=(heir.lineage||[]).slice();G.surname=heir.surname;const nw=heir.nw||0;const t=nw>=2000000?["أسرة ثرية",250000,3]:nw>=400000?["أسرة ميسورة",80000,2]:nw>=80000?["أسرة متوسطة",20000,1]:nw>=0?["أسرة بسيطة",3000,0]:["أسرة بسيطة",0,0];G.famName=t[0];G.famMoney=t[1];G.wealthLvl=t[2];const pr=heir.male?G.rels.find(r=>r.id==="dad"):G.rels.find(r=>r.id==="mom"),oth=heir.male?G.rels.find(r=>r.id==="mom"):G.rels.find(r=>r.id==="dad");pr.n=heir.name+" "+heir.surname;pr.age=ri(26,40);pr.heirParent=1;if(heir.spouse)oth.n=heir.spouse;oth.age=ri(24,38);if(heir.traits&&heir.traits.length){const it=heir.traits[ri(0,heir.traits.length-1)];if(!G.traits.includes(it))G.traits[0]=it;}G.heirOf=heir.name;addLog("🧬 أنت الجيل "+N(G.gen)+" من العيلة. "+(heir.male?"أبوك":"أمك")+" "+heir.name+" ورّثك اسم العيلة"+(heir.traits&&heir.traits.length?" وجزء من طباعه":"")+".","big");ach("gen2");if(G.gen>=3)ach("gen3");}catch(e){}}
  if(ch){const c=CHAL.find(x=>x.id===ch);if(c){G.ch=c.id;try{c.setup(G);}catch(e){}addLog("🎯 تحدي «"+c.n+"»: "+c.g,"big");}}
@@ -1192,13 +1195,13 @@ drawScene();
    {const _hw=helpedWho(),_gave=_hw.filter(r=>!r.repaid),_back=_hw.filter(r=>r.repaid);
     if(_gave.length)h+=`<div class="pill">🤝 ساعدت: ${_gave.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_gave.length>3?" +"+N(_gave.length-3):""}</div>`;
     if(_back.length)h+=`<div class="pill">✅ ردّوا الجميل: ${_back.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_back.length>3?" +"+N(_back.length-3):""}</div>`;}
-   {const _fv=(G.favors||[]).slice(-2).reverse();
+   {const _fv=(G.favors||[]).slice(-1);
     if(_fv.length)h+=`<div class="pill">آخر موقف: ${_fv.map(f=>(f.n||"حد").split(" ")[0]+" (لما كنت "+ageTxt(f.a)+")").join("، ")}</div>`;
     h+=`<button class="btn" data-fav="1">📜 سجل المواقف (${N((G.favors||[]).length)})</button>`;}
    h+="</div>";}
   h+=lineageCard();
   const frs=G.rels.filter(r=>r.fr);
-  if(frs.length){h+=`<div class="card"><b>👥 أصحابك</b>`;frs.forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${[r.t,r.pers,ageTxt(r.age),r.st,r.st2,r.st3,r.alive?"":"مات"].filter(Boolean).join("، ")}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button><button class="btn p" data-fr="${r.id}">ساعده</button>`:""}</div>`;});h+=`</div>`;}
+  if(frs.length){h+=`<div class="card"><b>👥 أصحابك</b>`;frs.forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${[frLabel(r),r.pers,r.st,r.st2,r.st3,r.alive?"":"مات"].filter(Boolean).join("، ")}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button><button class="btn p" data-fr="${r.id}">ساعده</button>`:""}</div>`;});h+=`</div>`;}
   h+=famTree();
   h+=`<div class="card"><b>عيلتك</b>`;
   G.rels.filter(r=>!r.fr).forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${[r.t,ageTxt(r.age),(r.sib&&r.st)||null,(r.sib&&r.st2)||null,r.alive?null:"متوفى"].filter(Boolean).join("، ")}${r.kid?`<br>${[r.ktr||null,"🧠 ذكاء "+N(r.smarts===undefined?55:r.smarts)+"٪",r.pathT||null].filter(Boolean).join("، ")}`:""}${r.mem&&r.mem.length?`<br>💭 ${r.mem[r.mem.length-1]}`:""}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button>`:""}</div>`;});
