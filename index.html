@@ -95,7 +95,7 @@ function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.im
 
 // ---------- Sound ----------
 let AC=null, muted=false;
-function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended'){ try{ var __p=AC.resume(); if(__p&&__p.catch)__p.catch(function(){}); }catch(e){} } return AC; }
 function beep(f,d,type,g,slide){ if(muted)return; const a=ac(); if(!a)return; try{
   const o=a.createOscillator(),gn=a.createGain(); o.type=type||'square'; o.frequency.setValueAtTime(f,a.currentTime);
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),a.currentTime+d);

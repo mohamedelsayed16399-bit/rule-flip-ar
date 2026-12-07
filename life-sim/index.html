@@ -114,7 +114,7 @@ function beep(f=520,d=.08){if(!SND)return;try{AC=AC||new (window.AudioContext||w
 /* ---------- الموسيقى والمؤثرات ---------- */
 let MUS=localStorage.getItem('life-mus')!=='0';
 let MUSG=null,musTimer=null,musStep=0,musStage=-1;
-function audioCtx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null;}}
+function audioCtx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended"){var __p=AC.resume();if(__p&&__p.catch)__p.catch(function(){});}return AC;}catch(e){return null;}}
 function tone(freq,dur,type,vol,when,dest){
  const a=audioCtx();if(!a)return;
  const o=a.createOscillator(),g=a.createGain();
