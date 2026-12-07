@@ -114,7 +114,7 @@ function beep(f=520,d=.08){if(!SND)return;try{AC=AC||new (window.AudioContext||w
 /* ---------- الموسيقى والمؤثرات ---------- */
 let MUS=localStorage.getItem('life-mus')!=='0';
 let MUSG=null,musTimer=null,musStep=0,musStage=-1;
-function audioCtx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended"){var __p=AC.resume();if(__p&&__p.catch)__p.catch(function(){});}return AC;}catch(e){return null;}}
+function audioCtx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null;}}
 function tone(freq,dur,type,vol,when,dest){
  const a=audioCtx();if(!a)return;
  const o=a.createOscillator(),g=a.createGain();
@@ -554,14 +554,36 @@ function jobOptions(){
  return JOBS.filter(j=>G.age>=j.min&&eduRank()>=j.edu&&(!j.need||G.tracks.includes(j.need)||(j.need==="sci"&&(G.skills.code||0)>=2))&&(!j.smart||G.smarts>=j.smart)&&(!j.looks||G.looks>=j.looks));
 }
 function eduRank(){return G.edu==="phd"?3:G.edu==="uni"?2:G.edu==="hs"?1:0;}
+const INTQ=[
+ {q:"المدير طلب منك شغل مستحيل قبل بكرة، تعمل إيه؟",a:[["أقول له الحقيقة وأقترح خطة واقعية",2],["أحاول وأسلّم اللي أقدر عليه",1],["أطلب مساعدة الفريق",2],["أسكت وأوعد وأنا عارف إني مش هخلص",0]]},
+ {q:"زميلك بياخد مجهودك وينسبه لنفسه، تعمل إيه؟",a:[["أتكلم معاه الأول بهدوء",2],["أبلغ المدير على طول",0],["أسكت وأزعل من جوه",0],["أوثّق شغلي وأعرضه بنفسي",1]]},
+ {q:"عميل زعلان جدًا وبيزعق في وشك، تعمل إيه؟",a:[["أسمعه للآخر وأحل مشكلته",2],["أرد عليه بنفس الأسلوب",0],["أحوّله لمديري",1],["أعتذر وأشرح وأدّي حل بديل",2]]},
+ {q:"لقيت غلط في شغل قديم معمول من فريقك، تعمل إيه؟",a:[["أصلحه وأبلغ اللي يهمه",2],["أسكته لحد ما حد يلاحظ",0],["أقول للمدير إنه مش غلطي",0],["أصلحه وأقترح خطوة تمنع تكراره",2]]},
+ {q:"عرضوا عليك مهام زيادة بمقابل بسيط، تعمل إيه؟",a:[["أوافق وأثبت نفسي",1],["أطلب مقابل واضح",2],["أرفض من غير كلام",0],["أسأل عن مسؤولياتي الحالية الأول",2]]},
+ {q:"إيه أهم حاجة في الشغل من رأيك؟",a:[["إني أتعلم وأكبر",1],["إني أنجز وأسلّم في الوقت",2],["إني أكون مرتاح",0],["إني أبني علاقات كويسة",1]]},
+ {q:"فريقك مش قادر يوصل للهدف، تعمل إيه؟",a:[["أقسّم الشغل من جديد",2],["أشتغل أنا بدلهم",1],["أشتكي للمدير",0],["أقعد معاهم نفهم المشكلة",2]]},
+ {q:"خطأ منك كلّف الشركة فلوس، تعمل إيه؟",a:[["أعترف بسرعة وأصلح",2],["أحاول أداري الموضوع",0],["ألاقي حد يتحمّل الغلط",0],["أعترف وأقترح حل يمنع تكراره",2]]}
+];
+function miniInterview(j,cb){
+ const qs=[...INTQ].sort(()=>R()-.5).slice(0,3);let i=0,score=0;
+ const step=()=>{
+  if(i>=qs.length){cb(score);return;}
+  const q=qs[i];const opts=q.a.map(a=>({t:a[0],p:a[1]})).sort(()=>R()-.5);
+  let h=`<h2>🎤 مقابلة: ${j.n}</h2><div class="tx">سؤال ${N(i+1)} من ٣ · جاوب زي ما أنت في الحقيقة</div><div class="card" style="font-size:16px;line-height:1.7">${q.q}</div>`;
+  opts.forEach((o,k)=>{h+=`<button class="ch" data-a="${k}">${o.t}</button>`;});
+  modal(h,k=>{const pk=opts[+k];if(!pk)return;score+=pk.p;i++;step();});
+ };
+ step();
+}
 function applyJob(j){
  if(G.mil==="serving"||G.flags.jailLeft){toast("مش ممكن دلوقتي");return;}
- miniQuiz("💼 اختبار القبول: "+j.n,"٣ أسئلة قدرات سريعة قبل المقابلة. كل إجابة صح بتزوّد فرصتك!",3,(ok,n)=>applyJobFinal(j,(ok-1)*.12));
+ miniInterview(j,sc=>applyJobFinal(j,(sc-3)*.06,sc));
 }
-function applyJobFinal(j,bonus){
+function applyJobFinal(j,bonus,score){
  const chance=.35+G.smarts/200+(G.social/400)+(eduRank()>=j.edu?.1:0)+(G.flags.draftDodge?-.3:0)+bonus;
- addLog("🧠 اختبار القبول: "+(bonus>=.24?"أداء ممتاز":bonus>=0?"أداء مقبول":"أداء ضعيف"));
- if(R()<chance){G.job=j;G.salary=Math.round(j.sal*(.9+R()*.3));G.jobYears=0;G.perf=55;addLog(`✅ اتقبلت كـ${j.n} بمرتب ${fmt(G.salary)} سنويًا.`,"good");if(j.id==="doc")ach("doc");stat("happy",8);}
+ const sc=(score===undefined?3:score);
+ addLog("🎤 المقابلة: "+N(sc)+" من ٦ — "+(sc>=5?"أداء قوي":sc>=3?"أداء مقبول":"أداء ضعيف"));
+ if(R()<chance){G.job=j;G.salary=Math.round(j.sal*(.85+sc*.05)*(.95+R()*.1));G.jobYears=0;G.perf=55;addLog(`✅ اتقبلت كـ${j.n} بمرتب ${fmt(G.salary)} سنويًا.`,"good");if(j.id==="doc")ach("doc");stat("happy",8);}
  else{addLog(`❌ اترفضت من وظيفة ${j.n}.`,"bad");stat("happy",-4);}
  closeM();flush();render();save();
 }
@@ -1323,6 +1345,6 @@ function sceneLoop(now){
  try{drawScene(now);}catch(e){}
 }
 function startScene(){if(sceneRaf!==null)return;try{sceneRaf=requestAnimationFrame(sceneLoop);}catch(e){}}
-window.__dbg={CHAL,startScene,pauseScene,challengeList,profileScreen,ENDINGS,lifeBook,bookChapters,setMusic,startMusic,stopMusic,get MUS(){return MUS;},get AC(){return AC;},get musTimer(){return musTimer;},sfx,get META(){return META_;},startScreen,drawScene,EV,endLife,startDaily,get G(){return G;},ageUp,newLife,share:shareCard};
+window.__dbg={CHAL,startScene,pauseScene,applyJobFinal,miniInterview,challengeList,profileScreen,ENDINGS,lifeBook,bookChapters,setMusic,startMusic,stopMusic,get MUS(){return MUS;},get AC(){return AC;},get musTimer(){return musTimer;},sfx,get META(){return META_;},startScreen,drawScene,EV,endLife,startDaily,get G(){return G;},ageUp,newLife,share:shareCard};
 init();
 </script></body></html>
