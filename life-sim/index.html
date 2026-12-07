@@ -17,6 +17,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 #stats .st .bar i{transition:none}
 #main{flex:1;overflow:auto;padding:10px 12px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent)}
 #main::after{content:"";display:block;height:34px}
+#main.sc{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 34px),transparent)}
 #log .y{margin:12px 0 4px;color:var(--ac);font-weight:700;font-size:14px}
 #log p{margin:3px 0;padding:8px 10px;background:var(--card);border-radius:10px;font-size:15px;line-height:1.6}
 #log p.good{border-inline-start:4px solid var(--g)}#log p.bad{border-inline-start:4px solid var(--r)}#log p.big{border-inline-start:4px solid var(--ac);background:var(--card2)}
@@ -1222,10 +1223,11 @@ drawScene();
   Object.entries(ACH).forEach(([k,a])=>h+=`<div class="row ach ${META_.ach[k]?"got":""}"><div class="ic">${a[0]}</div><div class="t">${a[1]}<small>${a[2]}</small></div></div>`);
   h+=`</div><button class="btn" id="album">📸 ألبوم حياتي</button> <button class="btn" id="mus2">${MUS?'🎵 الموسيقى شغالة':'🎵 الموسيقى مقفولة'}</button> <button class="btn" id="snd">${SND?'🔊 الصوت شغال':'🔇 الصوت مقفول'}</button> <button class="btn" id="fs">🔠 حجم الخط</button> <button class="btn" id="prof2">📊 ملف حياتك</button> <button class="btn" id="book">📔 دفتر حياتي</button> <button class="btn" id="help">❓ مساعدة وإحصائيات</button> <button class="btn" id="reset">🗑️ ابدأ حياة جديدة (هتفقد دي)</button>`;
  }
- m.innerHTML=h;
+ m.innerHTML=h;m.classList.remove("sc");m.scrollTop=0;
  $("#age").style.display=G.dead?"none":"block";
 }
 document.getElementById("mus").addEventListener("click",e=>{e.stopPropagation();setMusic(!MUS);});
+$("#main").addEventListener("scroll",e=>{e.currentTarget.classList.toggle("sc",e.currentTarget.scrollTop>4)});
 $("#main").addEventListener("click",e=>{
  const t=e.target.closest("button");if(!t||!G||G.dead)return;
  if($("#modal").classList.contains("on"))return;
