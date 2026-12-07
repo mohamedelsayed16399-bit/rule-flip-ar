@@ -14,12 +14,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 #money{margin-inline-start:auto;text-align:left;font-weight:700;color:var(--ac)}
 #stats{padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;background:var(--card)}
 .st{font-size:12px}.st .bar{height:8px;background:#0003;border-radius:5px;overflow:hidden;margin-top:2px}.st .bar i{display:block;height:100%;border-radius:5px;transition:width .4s}
+#stats .st .bar i{transition:none}
 #main{flex:1;overflow:auto;padding:10px 12px}
 #log .y{margin:12px 0 4px;color:var(--ac);font-weight:700;font-size:14px}
 #log p{margin:3px 0;padding:8px 10px;background:var(--card);border-radius:10px;font-size:15px;line-height:1.6}
 #log p.good{border-inline-start:4px solid var(--g)}#log p.bad{border-inline-start:4px solid var(--r)}#log p.big{border-inline-start:4px solid var(--ac);background:var(--card2)}
 #bar{display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
-#bar button{flex:1;background:none;padding:10px 2px;font-size:12px;color:var(--mu)}#bar button.on{color:var(--ac);font-weight:700}#bar button span{display:block;font-size:20px}
+#bar button{flex:1;background:none;padding:10px 2px;font-size:12px;color:var(--mu)}#bar button b{font-weight:inherit}#bar .ts{display:none}@media(max-width:365px){#bar .tl{display:none}#bar .ts{display:inline}}#bar button.on{color:var(--ac);font-weight:700}#bar button span{display:block;font-size:20px}
 #focus{display:flex;gap:6px;padding:6px 12px 0;overflow-x:auto}#focus button{flex:none;background:var(--card);padding:7px 11px;border-radius:20px;font-size:13px;color:var(--mu)}#focus button.on{background:var(--ac);color:#2a1a00;font-weight:700}
 #age{margin:8px 12px;padding:15px;border-radius:16px;background:linear-gradient(135deg,var(--ac),#ff9d3d);color:#2a1a00;font-size:20px;font-weight:800;box-shadow:0 4px 0 #b3721a}
 #age:active{transform:translateY(3px);box-shadow:none}
@@ -282,11 +283,11 @@ E({id:"fr_oper",a:36,b:74,w:2.6,ok:()=>{const f=rel("fr0");return f&&f.alive&&f.
 E({id:"fr_repay",a:28,b:86,w:3,ok:()=>helpedWho().some(r=>r.alive&&!r.repaid&&r.bond>35),t:"صاحبك اللي وقفت جنبه زمان سمع إنك في ضيقة، وجالك من نفسه.",c:[
  {t:"أقبل مساعدته 🤝",f(){const f=helpedWho().find(r=>r.alive&&!r.repaid&&r.bond>35);f.repaid=1;const amt=Math.max(25000,Math.min(140000,Math.round((income()||40000)*1.2)));money(amt,"صاحبك رجّعلك الجميل");HL().took++;f.bond=cl(f.bond+10);stat("happy",9);addLog("🤝 "+f.n+" وقف جنبك وقت الضيقة وقال: «إنت ما سبتنيش وقتها».","big");}},
  {t:"أشكره وأرفض بأدب",f(){const f=helpedWho().find(r=>r.alive&&!r.repaid&&r.bond>35);f.repaid=1;f.bond=cl(f.bond+6);stat("happy",3);addLog("رفضت بأدب، بس عرفت إنه جدع.");}}]});
-E({id:"sib_help",a:26,b:62,w:2.6,ok:()=>G.rels.some(r=>r.sib&&r.alive&&!r.sibHelp&&r.bond>30)&&G.money>25000,t:"أخوك/أختك في ضيقة ومحتاجين ٣٠ ألف، وبيقولوا هيرجّعوها.",c:[
+E({id:"sib_help",a:26,b:62,w:2.6,ok:()=>G.rels.some(r=>r.sib&&r.alive&&!r.sibHelp&&r.bond>30)&&G.money>25000,t:"أخوك/أختك في ضيقة ومحتاجين ٣٠ ألف، وبيقولوا إنهم هيرجّعوها.",c:[
  {t:"أسلفهم ٣٠ ألف",f(){const x=G.rels.find(r=>r.sib&&r.alive&&!r.sibHelp);x.sibHelp=1;money(-30000,"سلفة لأخوك");helpRec(x,"loan",30000);x.bond=cl(x.bond+15);stat("happy",3);addLog("🤝 سلفت أخوك، وقال هيرجّعهم أول ما يقدر.","good");}},
  {t:"أساعدهم باللي أقدر عليه (١٠ آلاف)",f(){const x=G.rels.find(r=>r.sib&&r.alive&&!r.sibHelp);x.sibHelp=1;money(-10000,"مساعدة لأخوك");helpRec(x,"part",10000);x.bond=cl(x.bond+7);}},
  {t:"مش هقدر",f(){const x=G.rels.find(r=>r.sib&&r.alive&&!r.sibHelp);x.sibHelp=1;x.bond=cl(x.bond-12);stat("happy",-3);addLog("قلت مش هقدر، وحس إنك بعدت عنه.","bad");}}]});
-E({id:"sib_repay",a:30,b:82,w:2.6,ok:()=>G.rels.some(r=>r.sib&&r.alive&&r.owe>0),t:"أخوك جمّع فلوس ورجّعلك اللي كان خده، وزود حاجة من نفسه.",c:[
+E({id:"sib_repay",a:30,b:82,w:2.6,ok:()=>G.rels.some(r=>r.sib&&r.alive&&r.owe>0),t:"أخوك جمّع فلوس ورجّعلك اللي كان خدها، وزود حاجة من نفسه.",c:[
  {t:"خدها كلها",f(){const x=G.rels.find(r=>r.sib&&r.alive&&r.owe>0);const amt=Math.round(x.owe*1.2);x.owe=0;money(amt,"أخوك رجّع السلفة وزود");HL().took++;x.bond=cl(x.bond+8);stat("happy",6);addLog("أخوك رجّعلك "+fmt(amt)+" وقال: «إنت سندتني وقتها».","good");}},
  {t:"خد اللي خدته بس وسيب الباقي",f(){const x=G.rels.find(r=>r.sib&&r.alive&&r.owe>0);const amt=x.owe;x.owe=0;money(amt,"أخوك رجّع السلفة");HL().took++;x.bond=cl(x.bond+14);stat("happy",8);addLog("خدت اللي ليك بس، والباقي سيبتهوله.","good");}}]});
 
@@ -1138,13 +1139,13 @@ function modal(html,cb){$("#mb").innerHTML=html;$("#modal").classList.add("on");
 function closeM(){$("#modal").classList.remove("on");mcb=null;}
 $("#mb").addEventListener("click",e=>{const d=e.target.closest("[data-d]");if(d){DIFF=d.dataset.d;localStorage.setItem("life-diff",DIFF);document.querySelectorAll("#mb [data-d]").forEach(b=>b.classList.toggle("p",b.dataset.d===DIFF));return;}const b=e.target.closest("[data-a]");if(!b||!mcb)return;const cb=mcb;if(b.disabled||b.getAttribute("disabled")!==null)return;cb(b.dataset.a);});
 let tab="life";
-const TABS=[["life","📜","الحياة"],["act","⚡","أنشطة"],["rel","👪","العلاقات"],["work","💼","شغل ودراسة"],["own","🏠","ممتلكات"],["me","🏅","إنجازات"]];
-function buildBar(){$("#bar").innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("");}
+const TABS=[["life","📜","الحياة"],["act","⚡","أنشطة"],["rel","👪","العلاقات"],["work","💼","شغل ودراسة","شغل"],["own","🏠","ممتلكات"],["me","🏅","إنجازات"]];
+function buildBar(){$("#bar").innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><span>${t[1]}</span><b class="tl">${t[2]}</b><b class="ts">${t[3]||t[2]}</b></button>`).join("");}
 $("#focus").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||!G||G.dead)return;G.focus=b.dataset.f;beep(500,.04);render();save();});
 $("#bar").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;render();});
 $("#age").addEventListener("click",()=>{if(!G||G.dead||$("#modal").classList.contains("on"))return;beep(440,.05);ageUp();});
 $("#mb").addEventListener("click",()=>beep(660,.04));
-function bar(l,v,c){return `<div class="st">${l} <b>${N(v)}</b><div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;}
+function bar(l,v,c){const w=Math.max(0,Math.min(100,Math.round(v)));return `<div class="st">${l} <b>${N(w)}</b><div class="bar"><i style="width:${w}%;background:${c}"></i></div></div>`;}
 const FOC=[['none','⚖️ عادي'],['study','📚 مذاكرة'],['work','💼 شغل'],['health','💪 صحة'],['social','🤝 ناس'],['fun','🎉 رفاهية']];
 function radarCard(){if(G.dead)return"";const ks=[["صحة",G.health],["سعادة",G.happy],["ذكاء",G.smarts],["جمال",G.looks],["علاقات",G.social],["هدوء",100-G.stress]];const cx=90,cy=80,R0=58;let pts=[],ax="",lb="";ks.forEach((k,i)=>{const an=-Math.PI/2+i*2*Math.PI/6;const v=Math.max(0,Math.min(100,k[1]))/100;pts.push((cx+Math.cos(an)*R0*v).toFixed(1)+","+(cy+Math.sin(an)*R0*v).toFixed(1));ax+=`<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(an)*R0).toFixed(1)}" y2="${(cy+Math.sin(an)*R0).toFixed(1)}" stroke="#ffffff22"/>`;lb+=`<text x="${(cx+Math.cos(an)*(R0+14)).toFixed(1)}" y="${(cy+Math.sin(an)*(R0+14)+3).toFixed(1)}" fill="#cfd6ff" font-size="10" text-anchor="middle">${k[0]}</text>`;});const rings=[.33,.66,1].map(f=>`<circle cx="${cx}" cy="${cy}" r="${R0*f}" fill="none" stroke="#ffffff1a"/>`).join("");const avg=Math.round(ks.reduce((a,k)=>a+k[1],0)/6);const lv=avg>=75?"حياة مستقرة وجميلة":avg>=55?"ماشي الحال":avg>=40?"محتاج تهتم بنفسك":"الأمور صعبة";return `<div class="card"><b>📊 حالتك دلوقتي</b><div style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 180 160" width="170" height="150">${rings}${ax}<polygon points="${pts.join(" ")}" fill="#4ea8ff55" stroke="#4ea8ff" stroke-width="2"/>${lb}</svg><div style="flex:1;text-align:center"><div style="font-size:30px;font-weight:700">${N(avg)}</div><small>متوسط حالتك</small><div style="margin-top:6px">${lv}</div>${G.hobby?`<div style="margin-top:6px"><small>هوايتك: ${G.hobby}</small></div>`:""}</div></div>${lifeBar()}${spark()}</div>`;}
 function spark(){const h=(G.hist||[]);if(h.length<3)return"";const W=300,H=46;const mv=h.map(x=>x.m),mn=Math.min(...mv,0),mxv=Math.max(...mv,1);const pt=(k,i)=>((i/(h.length-1))*W).toFixed(1)+","+(H-4-((k-mn)/(mxv-mn||1))*(H-8)).toFixed(1);const w=h.map((x,i)=>pt(x.m,i)).join(" "),hp=h.map((x,i)=>((i/(h.length-1))*W).toFixed(1)+","+(H-4-(x.h/100)*(H-8)).toFixed(1)).join(" ");return `<div style="margin-top:8px"><small>📈 الفلوس (أخضر) والسعادة (أصفر) عبر السنين</small><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><polyline points="${w}" fill="none" stroke="#4cd68a" stroke-width="2"/><polyline points="${hp}" fill="none" stroke="#ffc857" stroke-width="2"/></svg></div>`;}
