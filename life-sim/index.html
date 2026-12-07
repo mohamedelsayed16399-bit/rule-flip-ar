@@ -642,7 +642,7 @@ function applyJob(j){
  miniInterview(j,sc=>applyJobFinal(j,(sc-3)*.06,sc));
 }
 function applyJobFinal(j,bonus,score){
- const chance=.35+G.smarts/200+(G.social/400)+(eduRank()>=j.edu?.1:0)+(G.flags.draftDodge?-.3:0)+bonus;
+ const chance=.35+G.smarts/200+(G.social/400)+(eduRank()>=j.edu?.1:0)+(G.flags.draftDodge?-.3:0)+(G.flags.willWord?.07:0)+bonus;
  const sc=(score===undefined?3:score);
  addLog("🎤 المقابلة: "+N(sc)+" من ٦ — "+(sc>=5?"أداء قوي":sc>=3?"أداء مقبول":"أداء ضعيف"));
  if(R()<chance){G.job=j;G.salary=Math.round(j.sal*(.85+sc*.05)*(.95+R()*.1));G.jobYears=0;G.perf=55;addLog(`✅ اتقبلت كـ${j.n} بمرتب ${fmt(G.salary)} سنويًا.`,"good");if(j.id==="doc")ach("doc");stat("happy",8);}
@@ -700,7 +700,7 @@ function ageUp(){
  const fam=G.age<18&&G.age>=6;
  if(G.age<22&&G.age>=18&&G.famMoney>0&&G.job==null){const g=Math.min(G.famMoney,6000);money(g);G.famMoney-=g;}
  if(G.flags.willName&&!G.flags.willNameUsed&&G.age>=22&&!G.job){G.flags.willNameUsed=1;const wj=JOBS.find(x=>x.sal>=60000)||JOBS[0];G.job=wj;G.salary=Math.round(wj.sal*1.1);G.jobYears=0;G.perf=55;addLog("🏷️ اسم عيلتك فتحلك باب: اشتغلت "+wj.n+" بمرتب "+fmt(G.salary)+" في السنة.","big");stat("happy",6);}
- if(G.flags.willWord&&!G.flags.willWordUsed&&inHardship()){G.flags.willWordUsed=1;money(18000,"سند من وصية أهلك");addLog("🤍 ناس من اللي أبوك وقف جنبهم زمان وقفوا جنبك في سنة صعبة.","big");stat("stress",-8);stat("happy",6);}
+ if(G.flags.willWord&&!G.flags.willWordUsed&&(G.flags.willWordN||0)<2&&inHardship()){G.flags.willWordN=(G.flags.willWordN||0)+1;if(G.flags.willWordN>=2)G.flags.willWordUsed=1;money(18000,"سند من وصية أهلك");addLog("🤍 ناس من اللي أبوك وقف جنبهم زمان وقفوا جنبك في سنة صعبة.","big");stat("stress",-8);stat("happy",6);}
  if(G.job){G.jobYears++;
   const tax=G.salary*.1;money(G.salary-tax);G.perf=cl(G.perf+ri(-6,5)+(G.stress>75?-3:1),0,100);
   if(G.jobYears%3===0&&G.perf>60){G.salary=Math.round(G.salary*1.12);addLog("📈 علاوة! مرتبك بقى "+fmt(G.salary),"good");}
