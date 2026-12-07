@@ -1200,8 +1200,8 @@ function genCompareCard(){
  const p=ln[ln.length-1];const who=p.n||"الجيل السابق";
  const myM=Math.round((G.money||0)+(typeof invTotal==="function"?invTotal():0));
  const rows=[
-  ["💰 الفلوس",p.m!==undefined?fmt(p.m):"مش متسجل",fmt(myM),p.m!==undefined?Math.sign(myM-p.m):null],
-  ["🎂 العمر دلوقتي",p.a!==undefined?N(p.a)+" سنة":"مش متسجل",N(G.age)+" سنة",p.a!==undefined?Math.sign(G.age-p.a):null],
+  ["💰 الفلوس",p.m!==undefined?fmt(p.m).replace(" ","\u00A0"):"مش متسجل",fmt(myM).replace(" ","\u00A0"),p.m!==undefined?Math.sign(myM-p.m):null],
+  ["🎂 العمر دلوقتي",p.a!==undefined?N(p.a)+"\u00A0سنة":"مش متسجل",N(G.age)+"\u00A0سنة",p.a!==undefined?Math.sign(G.age-p.a):null],
   ["😊 السعادة",p.h!==undefined?N(p.h)+"٪":"مش متسجل",N(G.happy)+"٪",p.h!==undefined?Math.sign(G.happy-p.h):null]
  ];
  return `<div class="card cmp"><b>🧬 مقارنة الأجيال</b><div class="pill">${who} ضدك</div>`
