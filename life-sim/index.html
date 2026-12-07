@@ -41,6 +41,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .card.cmp .row .pill{justify-self:center;text-align:center;line-height:1.3}
 .row.r3{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
 .row.r3 .t{flex:none;min-width:0}
+.tlx{position:relative;margin-top:6px;padding-inline-start:16px}
+.tlx:before{content:"";position:absolute;inset-inline-start:5px;top:4px;bottom:4px;width:2px;background:linear-gradient(180deg,#ffc857,#ffc85744)}
+.tli{position:relative;display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid #ffffff10}
+.tli:last-child{border:0}
+.tld{position:absolute;inset-inline-start:-14px;top:12px;width:8px;height:8px;border-radius:50%;background:#ffc857;box-shadow:0 0 0 2px #ffc85733}
+.tla{flex:0 0 auto;min-width:52px;font-size:12px;color:#ffc857;font-weight:700}
+.tlt{flex:1;min-width:0;font-size:13px;line-height:1.35}
 .btn{background:var(--card2);padding:9px 13px;border-radius:10px;margin:3px}.btn:active{background:#4a3c80}.btn.p{background:var(--ac);color:#2a1a00;font-weight:700}.btn[disabled]{opacity:.4}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid .btn{margin:0;text-align:center}
@@ -1003,7 +1010,8 @@ function endLife(){
  flush();
  META_.lives++;META_.best=Math.max(META_.best,score());try{META_.hall=META_.hall||[];META_.hall.push({n:G.name,a:G.age,s:score(),e:endingInfo().t,i:endingInfo().ic});META_.hall.sort((x,y)=>y.s-x.s);META_.hall=META_.hall.slice(0,5);}catch(e){}
  if(G.age>=90)ach("old");if(G.age>=100)ach("cent");if(G.happy>=70)ach("pass");
- const lg=legacy();META_.legacy=lg;try{const en0=endingInfo();const ln=(G.lineage||[]).concat([{n:G.name,a:G.age,e:en0.t,i:en0.ic,g:G.gen||1,m:Math.round(G.money+(typeof invTotal==='function'?invTotal():0)),h:G.happy,s:score()}]);META_.lineage=ln.slice(-8);if(G.kids>=1&&G.rels.some(r=>r.kid&&r.alive)){const sp=G.rels.find(r=>r.id==="spouse");META_.heir={name:G.name,male:G.male,surname:G.surname,gen:G.gen||1,nw:G.money+(typeof invTotal==='function'?invTotal():0),traits:G.traits,spouse:sp?sp.n:"",lineage:META_.lineage};}else META_.heir=null;}catch(e){}saveMeta();
+ const lg=legacy();META_.legacy=lg;const _tl=(function(){try{const ms=[];(G.log||[]).forEach(y=>(y.items||[]).forEach(i=>{if(i.c==="big")ms.push({a:y.age,t:String(i.t).replace(/<[^>]*>/g,"").slice(0,70)});}));if(!ms.length)return [];if(ms.length<=6)return ms;const o=[];for(let k=0;k<6;k++)o.push(ms[Math.round(k*(ms.length-1)/5)]);return o;}catch(e){return [];}})();
+try{const en0=endingInfo();const ln=(G.lineage||[]).concat([{n:G.name,a:G.age,e:en0.t,i:en0.ic,g:G.gen||1,m:Math.round(G.money+(typeof invTotal==='function'?invTotal():0)),h:G.happy,s:score(),tl:_tl}]);META_.lineage=ln.slice(-8);if(G.kids>=1&&G.rels.some(r=>r.kid&&r.alive)){const sp=G.rels.find(r=>r.id==="spouse");META_.heir={name:G.name,male:G.male,surname:G.surname,gen:G.gen||1,nw:G.money+(typeof invTotal==='function'?invTotal():0),traits:G.traits,spouse:sp?sp.n:"",lineage:META_.lineage};}else META_.heir=null;}catch(e){}saveMeta();
  localStorage.removeItem(SAVE);
  const sc=score();
  try{META_.endings=META_.endings||{};const _en=endingInfo();META_.endings[_en.t]=(META_.endings[_en.t]||0)+1;saveMeta();}catch(e){}
@@ -1194,7 +1202,8 @@ $("#focus").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if
 $("#bar").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;render();});
 $("#age").addEventListener("click",()=>{if(!G||G.dead||$("#modal").classList.contains("on"))return;beep(440,.05);ageUp();});
 $("#mb").addEventListener("click",()=>beep(660,.04));
-function bar(l,v,c){const w=Math.max(0,Math.min(100,Math.round(v)));return `<div class="st">${l} <b>${N(w)}</b><div class="bar"><i style="width:${w}%;background:${c}"></i></div></div>`;}
+function statCol(v,inv){const x=inv?100-v:v;return x>=65?"#4cd68a":x>=40?"#ffc857":"#ff5d6c";}
+function bar(l,v,c,inv){const w=Math.max(0,Math.min(100,Math.round(v)));const col=c||statCol(w,inv);return `<div class="st">${l} <b>${N(w)}</b><div class="bar"><i style="width:${w}%;background:${col}"></i></div></div>`;}
 const FOC=[['none','⚖️ عادي'],['study','📚 مذاكرة'],['work','💼 شغل'],['health','💪 صحة'],['social','🤝 ناس'],['fun','🎉 رفاهية']];
 function genCompareCard(){
  if(!G||!G.gen||G.gen<2)return "";
@@ -1224,7 +1233,7 @@ function render(){
  $("#nm").textContent=G.name+" "+G.surname;
  $("#sub").textContent=`${ageTxt(G.age)}، ${s[1]}، ${G.city}${G.gen>1?"، الجيل "+N(G.gen):""}${G.job?"، "+jobName():G.school?(G.school.t==="u"?"، طالب جامعي":"، تلميذ"):""}`;
  $("#money").innerHTML=`<span style="${G.money<0?"color:#ff5d6c":""}">${fmt(G.money)}</span><div class="pill">${G.loan>0?"🏦 قرض "+fmt(G.loan):G.debt>0?"دين "+fmt(G.debt):""}</div>`;
- $("#stats").innerHTML=bar("❤️ صحة",G.health,"#ff5d6c")+bar("😊 سعادة",G.happy,"#ffc857")+bar("🧠 ذكاء",G.smarts,"#4ea8ff")+bar("✨ جمال",G.looks,"#c07cff")+bar("🤝 علاقات",G.social,"#4cd68a")+bar("😰 توتر",G.stress,"#ff9d3d");
+ $("#stats").innerHTML=bar("❤️ صحة",G.health)+bar("😊 سعادة",G.happy)+bar("🧠 ذكاء",G.smarts)+bar("✨ جمال",G.looks)+bar("🤝 علاقات",G.social)+bar("😰 توتر",G.stress,null,true);
 drawScene();
  $("#bar").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  const m=$("#main");
@@ -1274,7 +1283,7 @@ drawScene();
   <div class="pill">ممكن تعمل نشاط واحد كل سنة.</div></div>`;
  }
  if(tab==="own"){
-  h+=`<div class="card"><b>🏦 البنك</b><div class="row r3"><div class="ic">💳</div><div class="t">${G.loan>0?"قرض شغال":"مفيش قروض"}<small>${G.loan>0?"فاضل "+fmt(G.loan)+"، فايدة ١٢٪ سنويًا، السداد التلقائي ٢٥٪ من دخلك":"القرض بيغطي أي عجز في المصاريف"}</small></div><div class="pill">تقييمك ${N(G.credit||60)}/١٠٠</div></div><div class="grid"><button class="btn" data-loan="50000" ${G.loan+50000>loanCap()?"disabled":""}>اقترض ٥٠ ألف</button><button class="btn" data-repay="50000" ${(G.money<50000||G.loan<=0)?"disabled":""}>سدّد ٥٠ ألف</button></div><div class="pill">سقف القرض بتقييمك: ${fmt(loanCap())}</div></div>`;
+  h+=`<div class="card"><b>🏦 البنك</b><div class="row r3"><div class="ic">💳</div><div class="t">${G.loan>0?"قرض شغال":"مفيش قروض"}<small>${G.loan>0?"فاضل "+fmt(G.loan)+"، فايدة ١٢٪ سنويًا، السداد التلقائي ٢٥٪ من دخلك":"القرض بيغطي أي عجز في المصاريف"}</small></div><div class="pill">تقييمك ${N(G.credit||60)}/١٠٠</div></div><div class="grid"><button class="btn" data-loan="50000" ${G.loan+50000>loanCap()?"disabled":""}>اقترض ٥٠ ألف</button><button class="btn" data-repay="50000" ${(G.money<50000||G.loan<=0)?"disabled":""}>سدّد ٥٠ ألف</button></div><div class="pill">سقف القرض بتقييمك: ${fmt(loanCap())}${G.loan>0?" · فاضل لك "+fmt(Math.max(0,loanCap()-G.loan)):""}</div><small style="display:block;color:var(--mu);margin-top:4px">${G.money<50000?"السداد مقفول: محتاج "+fmt(50000)+" في إيدك ومعاك "+fmt(Math.max(0,G.money)):G.loan>0?"السداد مفتوح: معاك "+fmt(G.money):""}${G.loan+50000>loanCap()?" · الاقتراض مقفول: قرض + "+fmt(50000)+" هيعدّي سقفك":""}</small></div>`;
   h+=`<div class="card"><b>ممتلكاتك</b>`;
   if(!G.assets.length)h+=`<div class="pill">مفيش ممتلكات لسه.</div>`;
   G.assets.forEach(a=>h+=`<div class="row"><div class="ic">${a.ic}</div><div class="t">${a.n}<small>${fmt(a.v)}</small></div></div>`);
@@ -1448,7 +1457,10 @@ function profileScreen(){
  modal(h,()=>closeM());
 }
 function startHeir(){const h=META_.heir;if(!h)return;closeM();const m=R()<.5;META_.heir=null;saveMeta();newLife(m?mname():fname(),m,h);}
-function lineageCard(){const l=(META_.lineage||[]);if(!G||!G.gen||l.length<1)return"";const all=(G.lineage||[]);return `<div class="card"><b>🧬 سلالة العيلة (الجيل ${N(G.gen)})</b>${G.willFrom&&willDef(G.willFrom)?`<div class="pill">📜 وصية أهلك: ${willDef(G.willFrom).ic} ${willDef(G.willFrom).n}</div>`:""}${all.map(x=>`<div class="row"><div class="ic">${x.i||"🕊️"}</div><div class="t">${x.n}<small>الجيل ${N(x.g||1)}، عاش ${ageTxt(x.a)}، ${x.e}</small></div></div>`).join("")}<button class="ch" onclick="dynastyCard()">🧬 بطاقة السلالة (صورة للمشاركة)</button></div>`;}
+function ancTL(l){const p=(l||[])[l.length-1];if(!p)return"";const tl=p.tl||[];const who=p.n||"الجيل السابق";
+ if(!tl.length)return `<div class="pill" style="margin-top:6px">🗺️ محطات حياة ${who} مش متسجلة — بتتسجل من الجيل ده ورايح</div>`;
+ return `<div style="margin-top:10px"><b>🗺️ حياة ${who} سنة بسنة</b><div class="tlx">`+tl.map(x=>`<div class="tli"><span class="tld"></span><span class="tla">${ageTxt(x.a)}</span><span class="tlt">${x.t}</span></div>`).join("")+`</div></div>`;}
+function lineageCard(){const l=(META_.lineage||[]);if(!G||!G.gen||l.length<1)return"";const all=(G.lineage||[]);return `<div class="card"><b>🧬 سلالة العيلة (الجيل ${N(G.gen)})</b>${G.willFrom&&willDef(G.willFrom)?`<div class="pill">📜 وصية أهلك: ${willDef(G.willFrom).ic} ${willDef(G.willFrom).n}</div>`:""}${all.map(x=>`<div class="row"><div class="ic">${x.i||"🕊️"}</div><div class="t">${x.n}<small>الجيل ${N(x.g||1)}، عاش ${ageTxt(x.a)}، ${x.e}</small></div></div>`).join("")}${ancTL(l)}<button class="btn" onclick="dynastyCard()">🧬 بطاقة السلالة (صورة للمشاركة)</button></div>`;}
 function startScreen(){
  rng=Math.random;
  G=null;const _lg=$("#log");if(_lg)_lg.innerHTML="";
