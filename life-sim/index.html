@@ -676,6 +676,15 @@ function ageUp(){
   stat("health",-Math.round(d.drain*(c.sev===1?.7:c.sev===2?1.1:1.7)*(G.ins?.75:1)));
   if(c.sev<3&&R()<.10){c.sev++;addLog("⚠️ "+d.n+" بيزيد لو مش بتتابع.","bad");}});
  G.rels.forEach(r=>{if(r.fr&&r.alive){if(G.age>30&&R()<.3)r.bond=cl(r.bond-ri(0,4));if(G.age>45&&r.bond<25&&R()<.15)addLog(`👥 بقيتوا بعاد: ${r.n} بقى مشغول بحياته.`);else if(R()<.07)addLog(`👥 ${r.n} لسه بيسأل عليك.`);}});
+ // أصحابك وإخواتك بيكبروا ويعيشوا حياتهم (دفعة ٧٠)
+ G.rels.forEach(r=>{if(!r.alive||r.kid||r.id==="spouse"||r.id==="fiance")return;if(!(r.fr||r.sib))return;
+  const fem=(r.ic==="👧"||r.ic==="👩"||r.t==="أخت"||r.t==="بنتك");
+  if(!r.wed&&r.age>=24&&R()<.13){r.wed=1;r.st=fem?"اتجوزت":"اتجوز";addLog(`${r.fr?"💍 صاحبك":"💍 "+r.t} ${r.n} ${fem?"اتجوزت":"اتجوز"}${r.fr?" وعزمك على الفرح":"، والفرح كان في البيت"}.`,"good");stat("happy",4);r.bond=cl(r.bond+4);}
+  else if(r.wed&&!r.par&&r.age<46&&R()<.11){r.par=1;r.st=fem?"بقيت أم":"بقى أب";addLog(`👶 ${r.n} خلف${fem?"ت":""} طفل جديد، والعيلة كبرت.`,"good");stat("happy",3);}
+  else if(r.age>=30&&!r.st2&&R()<.05){r.st2="سافر الخليج";addLog(`✈️ ${r.n} سافر${fem?"ت":""} يشتغل في الخليج، وبقى بعيد.`,"bad");r.bond=cl(r.bond-10);stat("happy",-3);}
+  else if(r.age>=60&&r.alive&&R()<.05){r.st3="تعبان";r.bond=cl(r.bond+2);if(R()<.5)addLog(`🩺 سمعت إن ${r.n} تعبان ومحتاج حد يزوره.`,"bad");}
+  else if(r.age>=72&&R()<.05){r.alive=false;addLog(`🕯️ ${r.n} ${r.fr?"صاحبك":"أخوك"} رحل عن الدنيا. الدنيا بتقصر.`,"bad");stat("happy",-9);stat("stress",6);}
+ });
  G.rels.forEach(r=>{if(r.kid&&r.alive){
    const grow=(r.bond>=65?ri(0,3):r.bond>=40?ri(-1,2):ri(-3,1));r.smarts=cl((r.smarts===undefined?55:r.smarts)+grow);
    if(!r.path&&r.age>=18){
@@ -1060,6 +1069,10 @@ function drawScene(t0){
 }
 
 
+/* ---------- أحداث الناس حواليك (دفعة ٧٠) ---------- */
+E({id:"fr_wed",a:24,b:46,w:3,ok:()=>G.rels.some(r=>(r.fr||r.sib)&&r.alive&&r.wed),t:"صاحبك/أخوك اللي اتجوز عزمك على فرحه، والفرح قريب.",c:[{t:"أروح وأجيب هدية (٣ آلاف)",f(){money(-3000,"هدية فرح");const r=G.rels.find(x=>(x.fr||x.sib)&&x.alive&&x.wed);if(r)r.bond=cl(r.bond+12);stat("happy",8);stat("social",5);addLog("حضرت الفرح واتصورت مع العيلة.","good");}},{t:"مش هقدر أروح",f(){const r=G.rels.find(x=>(x.fr||x.sib)&&x.alive&&x.wed);if(r)r.bond=cl(r.bond-8);addLog("مروحتش الفرح، وحسيت إن ده زعّل حد.","bad");}}]});
+E({id:"fr_back",a:32,b:70,w:3,ok:()=>G.rels.some(r=>r.fr&&r.alive&&r.st2==="سافر الخليج"),t:"صاحبك اللي سافر الخليج رجع البلد أسبوع، وبيقولك لازم نتقابل.",c:[{t:"أقابله وأقعد معاه",f(){const r=G.rels.find(x=>x.fr&&x.alive&&x.st2==="سافر الخليج");if(r){r.bond=cl(r.bond+15);r.st2=null;}stat("happy",9);addLog("قعدتوا ساعات زي زمان، كأن السنين ما عدّتش.","good");}},{t:"اليومين دول مشغول",f(){const r=G.rels.find(x=>x.fr&&x.alive&&x.st2==="سافر الخليج");if(r)r.bond=cl(r.bond-10);stat("happy",-4);}}]});
+
 /* ---------- أحداث الصحة (دفعة ٦٧) ---------- */
 E({id:"h_check",a:38,b:72,w:3,ok:()=>true,t:"الشغل بيعمل فحص شامل بسعر مخفض، ومعظم الناس بتقول إنه بيكشف حاجات بدري.",c:[{t:"أعمل الفحص (٣ آلاف)",f(){money(-3000,"فحص شامل");const bad=(G.conds||[]).find(c=>c.sev>1);if(bad){bad.sev--;addLog("الفحص كشف إن حالتك محتاجة متابعة، وبدأت علاج.","good");}else{addLog("الفحص طلع كله تمام. ارتحت.","good");}stat("health",3);stat("stress",-3);}},{t:"مش فاضي للكلام ده",f(){stat("health",-2);stat("stress",2);}}]});
 E({id:"h_ins",a:26,b:45,w:2.5,ok:()=>!G.ins,t:"شركة التأمين بتعرض عليك بوليصة صحية سنوية.",c:[{t:"أمّن على نفسي (١٥ ألف/سنة)",s:"بيققل مصاريف العلاج للنص",f(){G.ins=true;money(-15000,"تأمين صحي");addLog("🏥 عملت تأمين صحي.","good");stat("stress",-4);}},{t:"مش محتاجها",f(){stat("stress",2);}}]});
@@ -1136,10 +1149,10 @@ drawScene();
  if(tab==="rel"){
   h+=lineageCard();
   const frs=G.rels.filter(r=>r.fr);
-  if(frs.length){h+=`<div class="card"><b>👥 أصحابك</b>`;frs.forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${r.t} · ${r.pers||""} · ${N(r.age)} سنة${r.alive?"":" · مات"}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button><button class="btn p" data-fr="${r.id}">ساعده</button>`:""}</div>`;});h+=`</div>`;}
+  if(frs.length){h+=`<div class="card"><b>👥 أصحابك</b>`;frs.forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${r.t} · ${r.pers||""} · ${N(r.age)} سنة${r.st?` · ${r.st}`:""}${r.st2?` · ${r.st2}`:""}${r.st3?` · ${r.st3}`:""}${r.alive?"":" · مات"}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button><button class="btn p" data-fr="${r.id}">ساعده</button>`:""}</div>`;});h+=`</div>`;}
   h+=famTree();
   h+=`<div class="card"><b>عيلتك</b>`;
-  G.rels.filter(r=>!r.fr).forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${r.t} · ${N(r.age)} سنة${r.kid?` · ${r.ktr||""}<br>🧠 ذكاء ${N(r.smarts===undefined?55:r.smarts)}٪${r.pathT?` · ${r.pathT}`:""}`:""}${r.alive?"":" · متوفى"}${r.mem&&r.mem.length?`<br>💭 ${r.mem[r.mem.length-1]}`:""}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button>`:""}</div>`;});
+  G.rels.filter(r=>!r.fr).forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${r.t} · ${N(r.age)} سنة${r.sib&&r.st?` · ${r.st}`:""}${r.sib&&r.st2?` · ${r.st2}`:""}${r.kid?` · ${r.ktr||""}<br>🧠 ذكاء ${N(r.smarts===undefined?55:r.smarts)}٪${r.pathT?` · ${r.pathT}`:""}`:""}${r.alive?"":" · متوفى"}${r.mem&&r.mem.length?`<br>💭 ${r.mem[r.mem.length-1]}`:""}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button>`:""}</div>`;});
   h+="</div>";
  }
  if(tab==="work"){
