@@ -28,6 +28,7 @@ details>summary::-webkit-details-marker{display:none}
 #more.off{opacity:0;width:0;overflow:hidden;padding:0}
 #mb .ch.sel{outline:2px solid var(--ac);outline-offset:-2px;background:var(--card2);font-weight:700}
 #mb .ch.sel::after{content:" \2713";color:var(--ac);font-weight:800}
+#dock::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px;background:linear-gradient(to top,var(--bg) 30%,transparent);pointer-events:none}
 #dock{position:fixed;left:0;right:0;bottom:0;max-width:720px;margin:0 auto;background:var(--bg);z-index:15;box-shadow:0 -6px 18px #0007}
 #log .y{margin:12px 0 4px;color:var(--ac);font-weight:700;font-size:14px}
 #log p{margin:3px 0;padding:8px 10px;background:var(--card);border-radius:10px;font-size:15px;line-height:1.6}
