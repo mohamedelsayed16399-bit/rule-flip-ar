@@ -60,8 +60,9 @@ input[type=text]{width:100%;padding:12px;border-radius:10px;border:0;background:
 const $=s=>document.querySelector(s);
 let rng=Math.random;const R=()=>rng(), ri=(a,b)=>Math.floor(R()*(b-a+1))+a, pick=a=>a[Math.floor(R()*a.length)];
 const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,Math.round(v)));
-const fmt=n=>(n<0?"-":"")+Math.abs(Math.round(n)).toLocaleString("ar-EG")+" ج";
-const N=n=>Number(n).toLocaleString("ar-EG");
+const num=n=>{const v=Number(n);return isFinite(v)?v:0;};
+const fmt=n=>{const v=num(n);return (v<0?"-":"")+Math.abs(Math.round(v)).toLocaleString("ar-EG")+" ج";};
+const N=n=>Math.round(num(n)).toLocaleString("ar-EG");
 const ARpl=(n,f)=>{n=Math.abs(Math.round(+n||0));return n===1?f[0]:n===2?f[1]:(n>=3&&n<=10?f[2]:f[3]);};
 const nTimes=n=>{const v=Math.abs(Math.round(+n||0));if(v===1)return "مرة واحدة";if(v===2)return "مرتين";return N(v)+" "+ARpl(v,["مرة","مرتين","مرات","مرة"]);};
 const ageTxt=a=>{const v=Math.abs(Math.round(+a||0));if(v===1)return "سنة واحدة";if(v===2)return "سنتين";return N(v)+" "+ARpl(v,["سنة","سنتين","سنين","سنة"]);};
@@ -1169,7 +1170,7 @@ drawScene();
  const m=$("#main");
  let h="";
  if(tab==="life"){
-  if(G.goals&&G.goals.length){h+=`<div class="card"><b>🎯 أهداف حياتك (${N(goalsDone())}/${N(G.goals.length)})</b>`+G.goals.map(id=>{const d=goalDef(id);if(!d)return "";const done=G.goalsDone&&G.goalsDone[id];let pr="";if(!done&&d.prog){try{pr=d.prog(G);}catch(e){}}return `<div class="row"><div class="ic">${done?"✅":d.ic}</div><div class="t">${d.t}<small>${done?"اتحقق":"لسه"+(pr?" · "+pr:"")}</small></div></div>`;}).join("")+`</div>`;}
+  if(G.goals&&G.goals.length){h+=`<div class="card"><b>🎯 أهداف حياتك (${N(goalsDone())}/${N(G.goals.length)})</b>`+G.goals.map(id=>{const d=goalDef(id);if(!d)return "";const done=G.goalsDone&&G.goalsDone[id];let pr="";if(!done&&d.prog){try{pr=d.prog(G);}catch(e){}}return `<div class="row"><div class="ic">${done?"✅":d.ic}</div><div class="t">${d.t}<small>${done?"اتحقق":"لسه"+(pr?": "+pr:"")}</small></div></div>`;}).join("")+`</div>`;}
   if(G.ch){const c=CHAL.find(x=>x.id===G.ch);if(c)h+=`<div class="card" style="border-inline-start:4px solid var(--ac)"><b>${c.ic} تحدي «${c.n}»</b><div class="pill">🎯 ${c.g}</div></div>`;}
   h+=radarCard();
   h+='<div id="log">';
