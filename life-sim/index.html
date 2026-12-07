@@ -58,6 +58,10 @@ let rng=Math.random;const R=()=>rng(), ri=(a,b)=>Math.floor(R()*(b-a+1))+a, pick
 const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,Math.round(v)));
 const fmt=n=>(n<0?"-":"")+Math.abs(Math.round(n)).toLocaleString("ar-EG")+" ج";
 const N=n=>Number(n).toLocaleString("ar-EG");
+const ARpl=(n,f)=>{n=Math.abs(Math.round(+n||0));return n===1?f[0]:n===2?f[1]:(n>=3&&n<=10?f[2]:f[3]);};
+const nTimes=n=>{const v=Math.abs(Math.round(+n||0));if(v===1)return "مرة واحدة";if(v===2)return "مرتين";return N(v)+" "+ARpl(v,["مرة","مرتين","مرات","مرة"]);};
+const ageTxt=a=>{const v=Math.abs(Math.round(+a||0));if(v===1)return "سنة واحدة";if(v===2)return "سنتين";return N(v)+" "+ARpl(v,["سنة","سنتين","سنين","سنة"]);};
+const nKids=n=>{const v=Math.abs(Math.round(+n||0));if(v===1)return "ولد واحد";if(v===2)return "ولدين";return N(v)+" "+ARpl(v,["ولد","ولدين","أولاد","ولد"]);};
 const MN=["أحمد","محمد","محمود","مصطفى","عمر","يوسف","علي","كريم","حسن","إبراهيم","طارق","خالد","ياسين","هاني","سامح","أيمن","شريف","وليد"];
 const FN=["فاطمة","مريم","نور","سلمى","هدى","منى","ياسمين","دينا","آية","رنا","إيمان","سارة","هبة","نهى","ريم","جميلة","مي","أسماء"];
 const SUR=["السيد","عبد الله","الشريف","حجازي","منصور","فوزي","النجار","عيسى","الجمل","شاهين","بدوي","رمضان"];
@@ -745,7 +749,7 @@ function runEvents(list,done){
  if(e.id==="univ"){if(G.edu!=="hs"&&!G.gpa){G.gpa=cl(G.smarts*.4+30);}G.pending=1;uniChoice(()=>{if(G)G.pending=null;runEvents(list,done);});return;}
  const cs=e.c.filter(c=>!c.ok||c.ok());
  const dis=e.c.filter(c=>c.ok&&!c.ok());
- let h=`<div class="pill">${stage(G.age)[2]} عمرك ${N(G.age)} سنة</div><div class="tx">${e.t}</div>`;
+ let h=`<div class="pill">${stage(G.age)[2]} عمرك ${ageTxt(G.age)}</div><div class="tx">${e.t}</div>`;
  e.c.forEach((c,i)=>{h+=`<button class="ch" data-a="${i}" ${c.ok&&!c.ok()?"disabled style='opacity:.4'":""}>${c.t}${c.s?`<small>${c.s}</small>`:""}</button>`;});
  G.pending=1;
  modal(h,i=>{const c=e.c[i];if(c.ok&&!c.ok())return;if(G)G.pending=null;closeM();addLog("• "+e.t.replace(/<[^>]+>/g,""));c.f&&c.f();e.after&&e.after();clamp();flush();render();setTimeout(next,60);});
@@ -852,7 +856,7 @@ function reportStats(){const h=G.hist||[];const log=G.log||[];let big=0,bad=0,to
  return{big,bad,tot,pk,hp,low,best:best&&best.b-best.d>0?best:null,worst:worst&&worst.d-worst.b>0?worst:null,years:log.length};}
 function reportCard(){if(!G)return"";const r=reportStats();if(r.years<3)return"";
  const row=(ic,t,v)=>`<div class="row"><div class="ic">${ic}</div><div class="t">${t}<small>${v}</small></div></div>`;
- let h=`<div class="card"><b>📊 تقرير حياتك (${N(r.years)} سنة)</b>`;
+ let h=`<div class="card"><b>📊 تقرير حياتك (${ageTxt(r.years)})</b>`;
  h+=row("🎉","لحظات كبيرة",N(r.big)+" · أحداث سيئة "+N(r.bad)+" · كل الأحداث "+N(r.tot));
  if(r.pk)h+=row("💰","أغنى سنة",N(r.pk.a)+" سنة · "+fmt(r.pk.m));
  if(r.low&&r.low.m<0)h+=row("📉","أصعب وضع مالي",N(r.low.a)+" سنة · "+fmt(r.low.m));
@@ -867,7 +871,7 @@ function storyText(){
  parts.push(`وُلد${pr("","ت")} ${G.name} في ${G.famName} بـ${G.city}.`);
  parts.push(G.edu==="uni"||G.edu==="phd"?`اتخرج${pr("","ت")} من الجامعة${G.tracks[0]?" ("+FACS.find(f=>f[0]===G.tracks[0])[1].replace(/ .*/,"")+")":""}.`:G.edu==="hs"?"خلّص الثانوية وبدأ يشق طريقه.":"اتعلم من الحياة قبل المدرسة.");
  if(G.job)parts.push(`اشتغل ${jobName()} لحد آخر أيامه.`);else if(G.flags.retired)parts.push("طلع على المعاش بعد سنين شغل طويلة.");
- const sp=G.rels.find(r=>r.id==="spouse");if(sp)parts.push(`واتجوز ${sp.n}${G.kids?` وخلّف ${N(G.kids)} ${G.kids>2?"أولاد":"ولد"}`:""}.`);
+ const sp=G.rels.find(r=>r.id==="spouse");if(sp)parts.push(`واتجوز ${sp.n}${G.kids?` وخلّف ${nKids(G.kids)}`:""}.`);
  if(G.flags.hajj)parts.push("وأدّى فريضة الحج.");
  if(has("owner"))parts.push("وبنى مشروعه الخاص.");
  if(G.travel>2)parts.push(`وسافر ${N(G.travel)} مرات.`);
@@ -955,7 +959,7 @@ function endLife(){
  try{META_.endings=META_.endings||{};const _en=endingInfo();META_.endings[_en.t]=(META_.endings[_en.t]||0)+1;saveMeta();}catch(e){}
  let chCard="";
  if(G.ch){const c=CHAL.find(x=>x.id===G.ch);if(c){let won=false;try{won=!!c.win(G);}catch(e){}const m=chMeta();const b=m[c.id]||{best:0,plays:0,won:0};b.plays=(b.plays||0)+1;b.best=Math.max(b.best||0,sc);if(won)b.won=1;m[c.id]=b;saveMeta();const med=won?(sc>=1100?"🥇":sc>=800?"🥈":"🥉"):"😞";chCard=`<div class="card" style="text-align:center;border:2px solid ${won?"#4cd68a":"#ff5d6c"}"><b>${c.ic} تحدي «${c.n}»</b><div style="font-size:40px">${med}</div><div>${won?"✅ خلّصت الهدف: "+c.g:"❌ مانجحتش الهدف: "+c.g}</div><div class="pill">محاولاتك: ${N(b.plays)} · أفضل نتيجة ${N(b.best)}</div></div>`;}}
- const miles=G.log.flatMap(y=>y.items.filter(i=>i.c==='big').map(i=>`<div class="row"><div class="t">${N(y.age)} سنة<small>${i.t}</small></div></div>`)).slice(0,14).join('');
+ const miles=G.log.flatMap(y=>y.items.filter(i=>i.c==='big').map(i=>`<div class="row"><div class="t">${ageTxt(y.age)}<small>${i.t}</small></div></div>`)).slice(0,14).join('');
  const rels=G.rels.filter(r=>r.alive).map(r=>`${r.ic} ${r.n}`).join("، ")||"مفيش";
  const _html=`<h2>🕊️ انتهت الحياة</h2><div class="tx"><b>${G.name}</b> توفى عن عمر <b>${N(G.age)}</b> سنة بسبب ${G.causeOfDeath}.<br>
  كان ${jobName()} — ${EDUN[eduRank()]} — ${G.city}.<br>
@@ -963,7 +967,7 @@ function endLife(){
  بيعيش بعده: ${rels}</div>
  ${chCard}${goalsCard()}<div class="card" style="text-align:center"><div style="font-size:44px">${endingInfo().ic}</div><b>النهاية: ${endingInfo().t}</b><div class="pill">${endingInfo().d}</div></div>${posterHTML()}<canvas id="chart" width="720" height="240" style="width:100%;border-radius:12px;background:#1b1530;margin-top:8px"></canvas><div class="card" style="line-height:1.8">📖 ${storyText()}</div>${dailyResult()}<div class="card">⭐ نتيجة الحياة: <b>${N(sc)}</b> (أفضل نتيجة: ${N(META_.best)})<br>🕊️ ${lg?`هتورّث ${fmt(lg)} للحياة الجاية.`:"مفيش ميراث."}</div>
  ${reportCard()}<div class="card"><b>أهم محطات حياتك</b>${miles}</div><button class="ch" data-a="share">📤 شارك بطاقة حياتي</button><button class="ch" data-a="tl">🗺️ شارك خط حياتي (محطات الحياة)</button>${(G.gen||1)>1?`<button class="ch" data-a="dyn">🧬 شارك بطاقة السلالة</button>`:""}<button class="ch" data-a="copy">📋 انسخ ملخص حياتي كنص</button>${META_.heir?`<button class="ch" data-a="heir" style="background:linear-gradient(90deg,#4cd68a,#2e9e57);color:#06210f">🧬 كمّل بحياة ابنك/بنتك (الجيل ${N((META_.heir.gen||1)+1)})</button>`:""}<button class="ch" data-a="new">حياة جديدة ✨</button><button class="ch" data-a="book">📔 دفتر حياتي (قصة مقسّمة فصول)</button><button class="ch" data-a="album">📸 ألبوم حياتي (لحظاتك في صور)</button><button class="ch" data-a="log">اقرأ قصة حياتي</button>`;
- modal(_html,a=>{if(a==="copy"){const en=endingInfo();const tx=`🕊️ عِش حياتك\n${G.name} عاش ${N(G.age)} سنة في ${G.city}\nالنهاية: ${en.t}\nالفلوس: ${fmt(G.money)} | الأولاد: ${N(G.kids)} | السعادة: ${N(G.happy)}٪\n⭐ نتيجتي: ${N(score())}${G.ch?"\n🎯 تحدي: "+((CHAL.find(x=>x.id===G.ch)||{}).n||""):""}\nجرّب إنت: https://mohamedelsayed16399-bit.github.io/rule-flip-ar/life-sim/`;try{navigator.clipboard.writeText(tx).then(()=>toast("اتنسخ الملخص ✅"),()=>toast("مقدرتش أنسخ"));}catch(e){toast("مقدرتش أنسخ");}return;}if(a==="share"){shareCard();return;}if(a==="tl"){timelineCard();return;}if(a==="dyn"){dynastyCard();return;}if(a==="heir"){startHeir();return;}if(a==="book"){lifeBook();return;}if(a==="album"){album();return;}if(a==="log"){modal(`<h2>📖 قصة حياتي</h2><div class="tx" style="line-height:1.9">${storyText()}</div><button class="ch" data-a="x">رجوع</button>`,()=>closeM());return;}if(a==="new"){closeM();startScreen();}else{closeM();render();$("#age").style.display="none";}});
+ modal(_html,a=>{if(a==="copy"){const en=endingInfo();const tx=`🕊️ عِش حياتك\n${G.name} عاش ${ageTxt(G.age)} في ${G.city}\nالنهاية: ${en.t}\nالفلوس: ${fmt(G.money)} | الأولاد: ${N(G.kids)} | السعادة: ${N(G.happy)}٪\n⭐ نتيجتي: ${N(score())}${G.ch?"\n🎯 تحدي: "+((CHAL.find(x=>x.id===G.ch)||{}).n||""):""}\nجرّب إنت: https://mohamedelsayed16399-bit.github.io/rule-flip-ar/life-sim/`;try{navigator.clipboard.writeText(tx).then(()=>toast("اتنسخ الملخص ✅"),()=>toast("مقدرتش أنسخ"));}catch(e){toast("مقدرتش أنسخ");}return;}if(a==="share"){shareCard();return;}if(a==="tl"){timelineCard();return;}if(a==="dyn"){dynastyCard();return;}if(a==="heir"){startHeir();return;}if(a==="book"){lifeBook();return;}if(a==="album"){album();return;}if(a==="log"){modal(`<h2>📖 قصة حياتي</h2><div class="tx" style="line-height:1.9">${storyText()}</div><button class="ch" data-a="x">رجوع</button>`,()=>closeM());return;}if(a==="new"){closeM();startScreen();}else{closeM();render();$("#age").style.display="none";}});
  try{drawPoster();drawChart();}catch(e){}
 }
 
@@ -991,16 +995,16 @@ function album(){
  items.sort((a,b)=>a.age-b.age);
  let h=`<h2>📸 ألبوم حياتي</h2><div class="tx">${G.name} · ${N(items.length)} لحظة محفوظة. اللحظات الكبيرة بس هي اللي بتتحفظ هنا.</div>`;
  if(items.length<=1)h+=`<div class="card">لسه مفيش لحظات كبيرة. عيش سنين أكتر وخد قرارات.</div>`;
- h+=items.map(x=>`<div class="card" style="padding:0;overflow:hidden;${x.end?"border:1px solid #ffc85766":""}"><div style="height:70px;background:linear-gradient(135deg,${x.end?"#5b3f9e,#ffc85755":"#3a2a70,#5b3f9e"});display:flex;align-items:center;justify-content:center;font-size:38px">${x.ic}</div><div style="padding:10px 12px"><div class="pill">عمر ${N(x.age)} سنة</div><div style="font-size:15px;line-height:1.65">${x.t}</div></div></div>`).join("");
+ h+=items.map(x=>`<div class="card" style="padding:0;overflow:hidden;${x.end?"border:1px solid #ffc85766":""}"><div style="height:70px;background:linear-gradient(135deg,${x.end?"#5b3f9e,#ffc85755":"#3a2a70,#5b3f9e"});display:flex;align-items:center;justify-content:center;font-size:38px">${x.ic}</div><div style="padding:10px 12px"><div class="pill">عمر ${ageTxt(x.age)}</div><div style="font-size:15px;line-height:1.65">${x.t}</div></div></div>`).join("");
  h+=`<button class="ch" data-a="x">تمام</button>`;
  modal(h,()=>closeM());
 }
 function lifeBook(){
  if(!G)return;
  const chs=bookChapters();
- let h=`<h2>📔 دفتر حياتي</h2><div class="tx">قصة <b>${G.name} ${G.surname}</b> — ${N(G.age)} سنة في ${G.city}.</div>`;
+ let h=`<h2>📔 دفتر حياتي</h2><div class="tx">قصة <b>${G.name} ${G.surname}</b> — ${ageTxt(G.age)} في ${G.city}.</div>`;
  if(!chs.length)h+=`<div class="card">لسه مفيش محطات كفاية. عيش شوية سنين وارجع.</div>`;
- chs.forEach(c=>{h+=`<div class="card"><b>${c.ic} ${c.n}</b><div class="pill">من ${N(c.a)} لـ ${N(Math.min(c.b,G.age))} سنة · ${N(c.items.length)} محطة</div>`+c.items.slice(0,6).map(i=>`<div style="padding:5px 0;border-bottom:1px solid #ffffff11">• ${i.t} <small style="color:var(--mu)">(${N(i.age)} سنة)</small></div>`).join("")+(c.items.length>6?`<div class="pill">و${N(c.items.length-6)} محطة تانية…</div>`:"")+`</div>`;});
+ chs.forEach(c=>{h+=`<div class="card"><b>${c.ic} ${c.n}</b><div class="pill">من ${N(c.a)} لـ ${ageTxt(Math.min(c.b,G.age))} · ${N(c.items.length)} محطة</div>`+c.items.slice(0,6).map(i=>`<div style="padding:5px 0;border-bottom:1px solid #ffffff11">• ${i.t} <small style="color:var(--mu)">(${ageTxt(i.age)})</small></div>`).join("")+(c.items.length>6?`<div class="pill">و${N(c.items.length-6)} محطة تانية…</div>`:"")+`</div>`;});
  h+=`<button class="ch" data-a="copy">📋 انسخ الدفتر كنص</button><button class="ch" data-a="x">رجوع</button>`;
  modal(h,a=>{if(a==="copy"){const tx=bookText();try{navigator.clipboard.writeText(tx).then(()=>toast("اتنسخ الدفتر ✅"),()=>toast("مقدرتش أنسخ"));}catch(e){toast("مقدرتش أنسخ");}return;}closeM();});
 }
@@ -1144,7 +1148,7 @@ function bar(l,v,c){return `<div class="st">${l} <b>${N(v)}</b><div class="bar">
 const FOC=[['none','⚖️ عادي'],['study','📚 مذاكرة'],['work','💼 شغل'],['health','💪 صحة'],['social','🤝 ناس'],['fun','🎉 رفاهية']];
 function radarCard(){if(G.dead)return"";const ks=[["صحة",G.health],["سعادة",G.happy],["ذكاء",G.smarts],["جمال",G.looks],["علاقات",G.social],["هدوء",100-G.stress]];const cx=90,cy=80,R0=58;let pts=[],ax="",lb="";ks.forEach((k,i)=>{const an=-Math.PI/2+i*2*Math.PI/6;const v=Math.max(0,Math.min(100,k[1]))/100;pts.push((cx+Math.cos(an)*R0*v).toFixed(1)+","+(cy+Math.sin(an)*R0*v).toFixed(1));ax+=`<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(an)*R0).toFixed(1)}" y2="${(cy+Math.sin(an)*R0).toFixed(1)}" stroke="#ffffff22"/>`;lb+=`<text x="${(cx+Math.cos(an)*(R0+14)).toFixed(1)}" y="${(cy+Math.sin(an)*(R0+14)+3).toFixed(1)}" fill="#cfd6ff" font-size="10" text-anchor="middle">${k[0]}</text>`;});const rings=[.33,.66,1].map(f=>`<circle cx="${cx}" cy="${cy}" r="${R0*f}" fill="none" stroke="#ffffff1a"/>`).join("");const avg=Math.round(ks.reduce((a,k)=>a+k[1],0)/6);const lv=avg>=75?"حياة مستقرة وجميلة":avg>=55?"ماشي الحال":avg>=40?"محتاج تهتم بنفسك":"الأمور صعبة";return `<div class="card"><b>📊 حالتك دلوقتي</b><div style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 180 160" width="170" height="150">${rings}${ax}<polygon points="${pts.join(" ")}" fill="#4ea8ff55" stroke="#4ea8ff" stroke-width="2"/>${lb}</svg><div style="flex:1;text-align:center"><div style="font-size:30px;font-weight:700">${N(avg)}</div><small>متوسط حالتك</small><div style="margin-top:6px">${lv}</div>${G.hobby?`<div style="margin-top:6px"><small>هوايتك: ${G.hobby}</small></div>`:""}</div></div>${lifeBar()}${spark()}</div>`;}
 function spark(){const h=(G.hist||[]);if(h.length<3)return"";const W=300,H=46;const mv=h.map(x=>x.m),mn=Math.min(...mv,0),mxv=Math.max(...mv,1);const pt=(k,i)=>((i/(h.length-1))*W).toFixed(1)+","+(H-4-((k-mn)/(mxv-mn||1))*(H-8)).toFixed(1);const w=h.map((x,i)=>pt(x.m,i)).join(" "),hp=h.map((x,i)=>((i/(h.length-1))*W).toFixed(1)+","+(H-4-(x.h/100)*(H-8)).toFixed(1)).join(" ");return `<div style="margin-top:8px"><small>📈 الفلوس (أخضر) والسعادة (أصفر) عبر السنين</small><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><polyline points="${w}" fill="none" stroke="#4cd68a" stroke-width="2"/><polyline points="${hp}" fill="none" stroke="#ffc857" stroke-width="2"/></svg></div>`;}
-function lifeBar(){const mx=90,pc=Math.min(100,G.age/mx*100);const st=[[0,"👶"],[6,"🧒"],[13,"🧑"],[30,"💼"],[60,"👴"]];const ac=Object.keys(META_.ach||{}).length,at=Object.keys(ACH).length;return `<div style="margin-top:8px"><div style="position:relative;height:10px;background:#ffffff1f;border-radius:6px;overflow:hidden"><div style="width:${pc}%;height:100%;background:linear-gradient(90deg,#4cd68a,#ffc857,#ff9d6b)"></div></div><div style="position:relative;height:20px;margin-top:2px">${st.map(x=>`<span style="position:absolute;right:${x[0]/mx*100}%;font-size:13px;transform:translateX(50%)">${x[1]}</span>`).join("")}</div><small>رحلة عمرك: ${N(G.age)} من ${N(mx)} سنة · 🏅 إنجازات ${N(ac)}/${N(at)}</small></div>`;}
+function lifeBar(){const mx=90,pc=Math.min(100,G.age/mx*100);const st=[[0,"👶"],[6,"🧒"],[13,"🧑"],[30,"💼"],[60,"👴"]];const ac=Object.keys(META_.ach||{}).length,at=Object.keys(ACH).length;return `<div style="margin-top:8px"><div style="position:relative;height:10px;background:#ffffff1f;border-radius:6px;overflow:hidden"><div style="width:${pc}%;height:100%;background:linear-gradient(90deg,#4cd68a,#ffc857,#ff9d6b)"></div></div><div style="position:relative;height:20px;margin-top:2px">${st.map(x=>`<span style="position:absolute;right:${x[0]/mx*100}%;font-size:13px;transform:translateX(50%)">${x[1]}</span>`).join("")}</div><small>رحلة عمرك: ${N(G.age)} من ${ageTxt(mx)} · 🏅 إنجازات ${N(ac)}/${N(at)}</small></div>`;}
 function render(){
  if(!G)return;
  $('#focus').innerHTML=G.dead?'':FOC.map(f=>`<button data-f="${f[0]}" class="${(G.focus||'none')===f[0]?'on':''}">${f[1]}</button>`).join('');
@@ -1153,7 +1157,7 @@ function render(){
  document.body.style.background=G.age<13?"#1b2a4a":G.age<30?"#1b1530":G.age<60?"#1a2a2a":"#2a2218";
  const mb=document.getElementById("mus");if(mb)mb.style.opacity=MUS?"1":".45";
  $("#nm").textContent=G.name+" "+G.surname;
- $("#sub").textContent=`${N(G.age)} سنة · ${s[1]} · ${G.city}${G.gen>1?" · الجيل "+N(G.gen):""}${G.job?" · "+jobName():G.school?(G.school.t==="u"?" · طالب جامعي":" · تلميذ"):""}`;
+ $("#sub").textContent=`${ageTxt(G.age)} · ${s[1]} · ${G.city}${G.gen>1?" · الجيل "+N(G.gen):""}${G.job?" · "+jobName():G.school?(G.school.t==="u"?" · طالب جامعي":" · تلميذ"):""}`;
  $("#money").innerHTML=`<span style="${G.money<0?"color:#ff5d6c":""}">${fmt(G.money)}</span><div class="pill">${G.loan>0?"🏦 قرض "+fmt(G.loan):G.debt>0?"دين "+fmt(G.debt):""}</div>`;
  $("#stats").innerHTML=bar("❤️ صحة",G.health,"#ff5d6c")+bar("😊 سعادة",G.happy,"#ffc857")+bar("🧠 ذكاء",G.smarts,"#4ea8ff")+bar("✨ جمال",G.looks,"#c07cff")+bar("🤝 علاقات",G.social,"#4cd68a")+bar("😰 توتر",G.stress,"#ff9d3d");
 drawScene();
@@ -1170,19 +1174,23 @@ drawScene();
  }
  if(tab==="rel"){
   {const _o=owedTotal(),_g=HL().gave,_t=HL().took;
-   h+=`<div class="card"><b>🤝 مواقفك مع الناس</b><div class="pill">ساعدت ${N(_g)} مرة · حد وقف جنبك ${N(_t)} مرة${_o?` · ليك عند الناس ${fmt(_o)}`:""}</div>${helpedWho().length?`<div class="pill">${helpedWho().slice(0,4).map(r=>r.n.split(" ")[0]+(r.repaid?" ✅":" 🤝")).join(" · ")}${helpedWho().length>4?" +"+N(helpedWho().length-4):""}</div>`:""}</div>`;}
+   h+=`<div class="card"><b>🤝 مواقفك مع الناس</b><div class="pill">ساعدت ${nTimes(_g)} · حد وقف جنبك ${nTimes(_t)}${_o?` · ليك عند الناس ${fmt(_o)}`:""}</div>`;
+   {const _hw=helpedWho(),_gave=_hw.filter(r=>!r.repaid),_back=_hw.filter(r=>r.repaid);
+    if(_gave.length)h+=`<div class="pill">🤝 ساعدت: ${_gave.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_gave.length>3?" +"+N(_gave.length-3):""}</div>`;
+    if(_back.length)h+=`<div class="pill">✅ ردّوا الجميل: ${_back.slice(0,3).map(r=>r.n.split(" ")[0]).join("، ")}${_back.length>3?" +"+N(_back.length-3):""}</div>`;}
+   h+="</div>";}
   h+=lineageCard();
   const frs=G.rels.filter(r=>r.fr);
-  if(frs.length){h+=`<div class="card"><b>👥 أصحابك</b>`;frs.forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${r.t} · ${r.pers||""} · ${N(r.age)} سنة${r.st?` · ${r.st}`:""}${r.st2?` · ${r.st2}`:""}${r.st3?` · ${r.st3}`:""}${r.alive?"":" · مات"}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button><button class="btn p" data-fr="${r.id}">ساعده</button>`:""}</div>`;});h+=`</div>`;}
+  if(frs.length){h+=`<div class="card"><b>👥 أصحابك</b>`;frs.forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${r.t} · ${r.pers||""} · ${ageTxt(r.age)}${r.st?` · ${r.st}`:""}${r.st2?` · ${r.st2}`:""}${r.st3?` · ${r.st3}`:""}${r.alive?"":" · مات"}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button><button class="btn p" data-fr="${r.id}">ساعده</button>`:""}</div>`;});h+=`</div>`;}
   h+=famTree();
   h+=`<div class="card"><b>عيلتك</b>`;
-  G.rels.filter(r=>!r.fr).forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${r.t} · ${N(r.age)} سنة${r.sib&&r.st?` · ${r.st}`:""}${r.sib&&r.st2?` · ${r.st2}`:""}${r.kid?` · ${r.ktr||""}<br>🧠 ذكاء ${N(r.smarts===undefined?55:r.smarts)}٪${r.pathT?` · ${r.pathT}`:""}`:""}${r.alive?"":" · متوفى"}${r.mem&&r.mem.length?`<br>💭 ${r.mem[r.mem.length-1]}`:""}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button>`:""}</div>`;});
+  G.rels.filter(r=>!r.fr).forEach(r=>{h+=`<div class="row"><div class="ic">${r.alive?r.ic:"🪦"}</div><div class="t">${r.n}<small>${r.t} · ${ageTxt(r.age)}${r.sib&&r.st?` · ${r.st}`:""}${r.sib&&r.st2?` · ${r.st2}`:""}${r.kid?` · ${r.ktr||""}<br>🧠 ذكاء ${N(r.smarts===undefined?55:r.smarts)}٪${r.pathT?` · ${r.pathT}`:""}`:""}${r.alive?"":" · متوفى"}${r.mem&&r.mem.length?`<br>💭 ${r.mem[r.mem.length-1]}`:""}</small>${r.alive?`<div class="st"><div class="bar"><i style="width:${r.bond}%;background:var(--g)"></i></div></div>`:""}</div>${r.alive?`<button class="btn" data-rel="${r.id}">قضّي وقت</button>`:""}</div>`;});
   h+="</div>";
  }
  if(tab==="work"){
   h+=`<div class="card"><b>التعليم</b><div class="row"><div class="t">المؤهل: ${EDUN[eduRank()]}<small>${G.school?(G.school.t==="u"?"في الجامعة — سنة "+G.school.y+" من ٤":"في المدرسة"):"—"}</small></div></div>`;
   if(G.edu==="uni"&&!G.school&&G.age<50)h+=`<button class="btn" id="phd">دراسات عليا (٣ سنين، ٩٠ ألف)</button>`;
-  h+=`</div><div class="card"><b>الشغل الحالي</b><div class="row"><div class="ic">${G.job?G.job.ic:"🔍"}</div><div class="t">${jobName()}<small>${G.job?`مرتب ${fmt(G.salary)}/سنة · أداء ${G.perf}٪ · ${N(G.jobYears)} سنة خبرة`:"مفيش شغل حاليًا"}</small></div>${G.job?`<button class="btn" id="quit">استقالة</button>`:""}</div></div>`;
+  h+=`</div><div class="card"><b>الشغل الحالي</b><div class="row"><div class="ic">${G.job?G.job.ic:"🔍"}</div><div class="t">${jobName()}<small>${G.job?`مرتب ${fmt(G.salary)}/سنة · أداء ${G.perf}٪ · ${ageTxt(G.jobYears)} خبرة`:"مفيش شغل حاليًا"}</small></div>${G.job?`<button class="btn" id="quit">استقالة</button>`:""}</div></div>`;
   if(!G.job&&G.age>=16&&!G.flags.retired){h+=`<div class="card"><b>وظائف متاحة</b>`;jobOptions().forEach(j=>h+=`<div class="row"><div class="ic">${j.ic}</div><div class="t">${j.n}<small>${fmt(j.sal)}/سنة</small></div><button class="btn p" data-job="${j.id}">قدّم</button></div>`);h+="</div>";}
  }
  if(tab==="act"){
@@ -1361,19 +1369,19 @@ function profileScreen(){
   +`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">`
   +ENDINGS.map(e=>{const c=ends[e[2]]||0;return `<div style="background:${c?"#ffffff18":"#ffffff08"};border:1px solid ${c?"#4cd68a55":"#ffffff12"};border-radius:11px;padding:7px 3px;text-align:center;${c?"":"opacity:.45"}"><div style="font-size:21px;line-height:1.15">${c?e[1]:"❓"}</div><div style="font-size:10px;line-height:1.25;margin-top:2px;${c?"":"opacity:0"}">${c?e[2]:"·"}</div>${c>1?`<div style="font-size:9px;color:var(--ac)">×${N(c)}</div>`:""}</div>`;}).join("")
   +`</div></div>`;
- if(hall.length)h+=`<div class="card"><b>🏆 قاعة المشاهير</b>`+hall.map((x,i)=>`<div style="padding:4px 0">${N(i+1)}. ${x.n} · ${N(x.a)} سنة · ${x.e} · ⭐${N(x.s)}</div>`).join("")+`</div>`;
+ if(hall.length)h+=`<div class="card"><b>🏆 قاعة المشاهير</b>`+hall.map((x,i)=>`<div style="padding:4px 0">${N(i+1)}. ${x.n} · ${ageTxt(x.a)} · ${x.e} · ⭐${N(x.s)}</div>`).join("")+`</div>`;
  h+=`<button class="ch" data-a="x">تمام</button>`;
  modal(h,()=>closeM());
 }
 function startHeir(){const h=META_.heir;if(!h)return;closeM();const m=R()<.5;META_.heir=null;saveMeta();newLife(m?mname():fname(),m,h);}
-function lineageCard(){const l=(META_.lineage||[]);if(!G||!G.gen||l.length<1)return"";const all=(G.lineage||[]);return `<div class="card"><b>🧬 سلالة العيلة (الجيل ${N(G.gen)})</b>${all.map(x=>`<div class="row"><div class="ic">${x.i||"🕊️"}</div><div class="t">${x.n}<small>الجيل ${N(x.g||1)} · عاش ${N(x.a)} سنة · ${x.e}</small></div></div>`).join("")}<button class="ch" onclick="dynastyCard()">🧬 بطاقة السلالة (صورة للمشاركة)</button></div>`;}
+function lineageCard(){const l=(META_.lineage||[]);if(!G||!G.gen||l.length<1)return"";const all=(G.lineage||[]);return `<div class="card"><b>🧬 سلالة العيلة (الجيل ${N(G.gen)})</b>${all.map(x=>`<div class="row"><div class="ic">${x.i||"🕊️"}</div><div class="t">${x.n}<small>الجيل ${N(x.g||1)} · عاش ${ageTxt(x.a)} · ${x.e}</small></div></div>`).join("")}<button class="ch" onclick="dynastyCard()">🧬 بطاقة السلالة (صورة للمشاركة)</button></div>`;}
 function startScreen(){
  rng=Math.random;
  G=null;const _lg=$("#log");if(_lg)_lg.innerHTML="";
  $("#age").style.display="none";
  $("#nm").textContent="حياة جديدة";$("#sub").textContent="";$("#money").textContent="";$("#stats").innerHTML="";$("#av").textContent="🍼";$("#main").innerHTML="";
  let h=`<h2>🍼 عِش حياتك</h2><div class="tx">هتتولد وتعيش حياة كاملة: مدرسة، ثانوية عامة، جامعة، جيش، شغل، جواز، أولاد، وشيخوخة. كل قرار بيأثر. وكل حياة مختلفة.</div>
- ${(META_.hall&&META_.hall.length)?`<div class="card"><b>🏆 قاعة المشاهير</b>${META_.hall.map((h,i)=>`<div style="padding:4px 0">${i+1}. ${h.n} · ${N(h.a)} سنة · ${h.e} · ⭐${N(h.s)}</div>`).join("")}</div>`:""}<div class="pill">الحيوات السابقة: ${N(META_.lives)} · أفضل نتيجة: ${N(META_.best)}${META_.legacy?` · ميراث جاهز: ${fmt(META_.legacy)}`:""}</div>
+ ${(META_.hall&&META_.hall.length)?`<div class="card"><b>🏆 قاعة المشاهير</b>${META_.hall.map((h,i)=>`<div style="padding:4px 0">${i+1}. ${h.n} · ${ageTxt(h.a)} · ${h.e} · ⭐${N(h.s)}</div>`).join("")}</div>`:""}<div class="pill">الحيوات السابقة: ${N(META_.lives)} · أفضل نتيجة: ${N(META_.best)}${META_.legacy?` · ميراث جاهز: ${fmt(META_.legacy)}`:""}</div>
  <div style="margin:8px 0">${Object.entries(DF).map(([k,v])=>`<button class="btn ${DIFF===k?"p":""}" data-d="${k}">${v.n}</button>`).join("")}</div>
  <input type="text" id="nameIn" placeholder="اسمك" maxlength="14" value="">
  <button class="ch" data-a="m">👦 ولد</button><button class="ch" data-a="f">👧 بنت</button><button class="ch" data-a="r">🎲 عشوائي بالكامل</button><button class="ch" data-a="ch">🎯 التحديات (٦ تحديات بأهداف)<small>خلصت ${N(chDone())} من ${N(CHAL.length)}</small></button><button class="ch" data-a="prof">📊 ملف حياتك<small>${N(META_.lives||0)} حياة · ${N(Object.keys(META_.endings||{}).length)} نهاية من ${N(ENDINGS.length)}</small></button>${META_.heir?`<button class="ch" data-a="heir" style="background:linear-gradient(90deg,#4cd68a,#2e9e57);color:#06210f">🧬 كمّل السلالة: ابن/بنت ${META_.heir.name} (الجيل ${N((META_.heir.gen||1)+1)})</button>`:""}<button class="ch" data-a="daily">🌍 تحدي اليوم (نفس الحياة لكل الناس)<small>${GOALS?GOALS[dailyKey()%GOALS.length][1]:""}</small></button>`;
