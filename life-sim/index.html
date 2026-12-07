@@ -15,13 +15,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 #stats{padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;background:var(--card)}
 .st{font-size:12px}.st .bar{height:8px;background:#0003;border-radius:5px;overflow:hidden;margin-top:2px}.st .bar i{display:block;height:100%;border-radius:5px;transition:width .4s}
 #stats .st .bar i{transition:none}
-#main{flex:1;overflow:auto;padding:10px 12px}
+#main{flex:1;overflow:auto;padding:10px 12px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent)}
+#main::after{content:"";display:block;height:34px}
 #log .y{margin:12px 0 4px;color:var(--ac);font-weight:700;font-size:14px}
 #log p{margin:3px 0;padding:8px 10px;background:var(--card);border-radius:10px;font-size:15px;line-height:1.6}
 #log p.good{border-inline-start:4px solid var(--g)}#log p.bad{border-inline-start:4px solid var(--r)}#log p.big{border-inline-start:4px solid var(--ac);background:var(--card2)}
 #bar{display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
 #bar button{flex:1;background:none;padding:10px 2px;font-size:12px;color:var(--mu)}#bar button b{font-weight:inherit}#bar .ts{display:none}@media(max-width:365px){#bar .tl{display:none}#bar .ts{display:inline}}#bar button.on{color:var(--ac);font-weight:700}#bar button span{display:block;font-size:20px}
-#focus{display:flex;gap:6px;padding:6px 12px 0;overflow-x:auto}#focus button{flex:none;background:var(--card);padding:7px 11px;border-radius:20px;font-size:13px;color:var(--mu)}#focus button.on{background:var(--ac);color:#2a1a00;font-weight:700}
+#focus{display:flex;gap:6px;padding:6px 12px 0;overflow-x:auto}#focus button{flex:none;background:var(--card);padding:7px 11px;border-radius:20px;font-size:13px;color:var(--mu)}
+@media(max-width:430px){#focus{gap:3px;padding:6px 6px 0}#focus button{padding:5px 6px;font-size:10.5px}}#focus button.on{background:var(--ac);color:#2a1a00;font-weight:700}
 #age{margin:8px 12px;padding:15px;border-radius:16px;background:linear-gradient(135deg,var(--ac),#ff9d3d);color:#2a1a00;font-size:20px;font-weight:800;box-shadow:0 4px 0 #b3721a}
 #age:active{transform:translateY(3px);box-shadow:none}
 .card{background:var(--card);border-radius:14px;padding:12px;margin:8px 0}
