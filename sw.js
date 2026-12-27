@@ -1,6 +1,6 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0429 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
 // المشروع: rule-flip-ar | الكاش: rule-flip-ar-v3 | CORE من لقطة المصدر الحقيقي (sources/rule-flip-ar/) فقط
-const CACHE = 'rule-flip-ar-v7';
+const CACHE = 'rule-flip-ar-v7-b85611fb';
 const PREFIX = 'rule-flip-ar-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const CORE = ['./', './index.html', './life-sim/index.html'];
